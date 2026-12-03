@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_agent_role_tree" model="ir.ui.view">
+        <field name="name">ai.agent.role.list</field>
+        <field name="model">ai.agent.role</field>
+        <field name="arch" type="xml">
+            <list string="AI Agent Roles">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="default_max_steps"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_agent_role_form" model="ir.ui.view">
+        <field name="name">ai.agent.role.form</field>
+        <field name="model">ai.agent.role</field>
+        <field name="arch" type="xml">
+            <form string="AI Agent Role Archetype">
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" string="Role Title"/>
+                        <h1><field name="name" placeholder="e.g. Financial Analyst"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="code" placeholder="e.g. financial_analyst"/>
+                            <field name="default_max_steps"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="Brief purpose of this role template..."/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Default SOUL.md" name="soul">
+                            <field name="default_soul" widget="ace" options="{'mode': 'markdown'}" placeholder="# Role SOUL.md personality and ethics definition"/>
+                        </page>
+
+                        <page string="Default System Prompt" name="system_prompt">
+                            <field name="default_system_prompt" widget="ace" options="{'mode': 'markdown'}" placeholder="Specific instructions for this role..."/>
+                        </page>
+
+                        <page string="Default Skills" name="skills">
+                            <field name="skill_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="category"/>
+                                    <field name="skill_type"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_agent_role" model="ir.actions.act_window">
+        <field name="name">Agent Roles</field>
+        <field name="res_model">ai.agent.role</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define an AI Agent Role!
+            </p>
+            <p>
+                Roles provide reusable templates of personality (SOUL.md), system instructions, and authorized skills for your AI Virtual Users.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ai_agent_role" 
+              name="Agent Roles" 
+              parent="menu_ai_config_root" 
+              action="action_ai_agent_role" 
+              sequence="30"/>
+</odoo>

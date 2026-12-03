@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_llm_provider_tree" model="ir.ui.view">
+        <field name="name">llm.provider.list</field>
+        <field name="model">llm.provider</field>
+        <field name="arch" type="xml">
+            <list string="LLM &amp; Gateway Providers">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_type" widget="badge"/>
+                <field name="chat_model"/>
+                <field name="embedding_model"/>
+                <field name="api_base"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_llm_provider_form" model="ir.ui.view">
+        <field name="name">llm.provider.form</field>
+        <field name="model">llm.provider</field>
+        <field name="arch" type="xml">
+            <form string="LLM Provider Configuration">
+                <header>
+                    <button name="action_test_connection" 
+                            string="Test Connection" 
+                            type="object" 
+                            class="oe_highlight" 
+                            icon="fa-plug"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" string="Provider Name"/>
+                        <h1><field name="name" placeholder="e.g. Hermes-3 Gateway"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="provider_type"/>
+                            <field name="api_base" placeholder="http://localhost:8000/v1"/>
+                            <field name="api_key" password="True"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="chat_model" placeholder="hermes-3-llama-3.1-8b"/>
+                            <field name="embedding_model" placeholder="text-embedding-3-small"/>
+                            <field name="embedding_dimension"/>
+                            <field name="timeout"/>
+                        </group>
+                    </group>
+
+                    <group string="Model Parameters">
+                        <group>
+                            <field name="temperature"/>
+                        </group>
+                        <group>
+                            <field name="max_tokens"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Custom Headers (JSON)" name="headers">
+                            <field name="headers_json" widget="ace" options="{'mode': 'json'}" placeholder='{"Custom-Header": "Value"}'/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_llm_provider" model="ir.actions.act_window">
+        <field name="name">LLM Providers</field>
+        <field name="res_model">llm.provider</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_llm_provider" 
+              name="LLM Providers" 
+              parent="menu_ai_config_root" 
+              action="action_llm_provider" 
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ai_agent" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ai.agent</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Ansis AI Agent" string="Ansis AI Agent" name="ansis_ai_base">
+                    <block title="AI Engine &amp; Gateway Settings" id="ai_engine_settings">
+                        <setting id="setting_default_provider" 
+                                 title="Default LLM Provider" 
+                                 help="Select the default LLM provider for chat reasoning.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="default_ai_provider_id" class="col-lg-3 o_light_label"/>
+                                    <field name="default_ai_provider_id"/>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <setting id="setting_hermes_gateway" 
+                                 title="Hermes REST Gateway" 
+                                 help="Configure default endpoint and API key for external Hermes orchestration gateways.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="ai_hermes_gateway_url" class="col-lg-3 o_light_label"/>
+                                    <field name="ai_hermes_gateway_url" placeholder="http://localhost:8000/v1"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ai_hermes_api_key" class="col-lg-3 o_light_label"/>
+                                    <field name="ai_hermes_api_key" password="True"/>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <setting id="setting_auto_memory" 
+                                 title="Long-Term Memory Extraction" 
+                                 help="Automatically analyze conversations and store user facts/preferences in background jobs.">
+                            <field name="ai_enable_auto_memory"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settings Action and Menu Item -->
+    <record id="action_ai_agent_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ansis_ai_base'}</field>
+    </record>
+
+    <menuitem id="menu_ai_agent_settings" 
+              name="Settings" 
+              parent="menu_ai_config_root" 
+              action="action_ai_agent_config_settings" 
+              sequence="100"/>
+</odoo>

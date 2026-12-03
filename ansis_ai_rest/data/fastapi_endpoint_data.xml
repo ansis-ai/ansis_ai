@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default FastAPI Endpoint for Ansis AI Virtual Agents -->
+        <record id="fastapi_endpoint_ansis_ai" model="fastapi.endpoint">
+            <field name="name">Ansis AI Agent API (FastAPI)</field>
+            <field name="app">ansis_ai</field>
+            <field name="root_path">/api/v1</field>
+        </record>
+    </data>
+</odoo>

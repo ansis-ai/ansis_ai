@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Partner for Virtual User: Hermes Assistant -->
+        <record id="partner_ai_agent_hermes" model="res.partner">
+            <field name="name">Hermes Assistant</field>
+            <field name="email">hermes.agent@internal.odoo</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Virtual User: Hermes Assistant -->
+        <record id="user_ai_agent_hermes" model="res.users">
+            <field name="name">Hermes Assistant</field>
+            <field name="login">hermes_assistant</field>
+            <field name="partner_id" ref="partner_ai_agent_hermes"/>
+            <field name="is_ai_agent" eval="True"/>
+            <field name="agent_role_id" ref="role_general_assistant"/>
+            <field name="agent_max_steps">6</field>
+            <field name="groups_id" eval="[(6, 0, [ref('group_ai_agent'), ref('base.group_user')])]"/>
+        </record>
+
+        <!-- Partner for Virtual User: Support Agent -->
+        <record id="partner_ai_agent_support" model="res.partner">
+            <field name="name">Support Specialist</field>
+            <field name="email">support.agent@internal.odoo</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Virtual User: Support Agent -->
+        <record id="user_ai_agent_support" model="res.users">
+            <field name="name">Support Specialist</field>
+            <field name="login">support_agent</field>
+            <field name="partner_id" ref="partner_ai_agent_support"/>
+            <field name="is_ai_agent" eval="True"/>
+            <field name="agent_role_id" ref="role_customer_support"/>
+            <field name="agent_max_steps">5</field>
+            <field name="groups_id" eval="[(6, 0, [ref('group_ai_agent'), ref('base.group_user')])]"/>
+        </record>
+    </data>
+</odoo>

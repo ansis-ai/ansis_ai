@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- AI Agent Session: User Record Rule -->
+        <record id="rule_ai_agent_session_user" model="ir.rule">
+            <field name="name">AI Session: Own Sessions</field>
+            <field name="model_id" ref="model_ai_agent_session"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('agent_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Session: Manager Record Rule -->
+        <record id="rule_ai_agent_session_manager" model="ir.rule">
+            <field name="name">AI Session: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_session"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Message: User Record Rule -->
+        <record id="rule_ai_agent_message_user" model="ir.rule">
+            <field name="name">AI Message: Own Messages</field>
+            <field name="model_id" ref="model_ai_agent_message"/>
+            <field name="domain_force">['|', ('session_id.user_id', '=', user.id), ('session_id.agent_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Message: Manager Record Rule -->
+        <record id="rule_ai_agent_message_manager" model="ir.rule">
+            <field name="name">AI Message: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_message"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Memory: User Record Rule -->
+        <record id="rule_ai_agent_memory_user" model="ir.rule">
+            <field name="name">AI Memory: Own Facts &amp; Preferences</field>
+            <field name="model_id" ref="model_ai_agent_memory"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Memory: Manager Record Rule -->
+        <record id="rule_ai_agent_memory_manager" model="ir.rule">
+            <field name="name">AI Memory: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_memory"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI User Profile: User Record Rule -->
+        <record id="rule_ai_user_profile_user" model="ir.rule">
+            <field name="name">AI User Profile: Own Profile</field>
+            <field name="model_id" ref="model_ai_user_profile"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- AI User Profile: Manager Record Rule -->
+        <record id="rule_ai_user_profile_manager" model="ir.rule">
+            <field name="name">AI User Profile: Manager All Access</field>
+            <field name="model_id" ref="model_ai_user_profile"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Run: User Record Rule -->
+        <record id="rule_ai_agent_run_user" model="ir.rule">
+            <field name="name">AI Run: Own Runs</field>
+            <field name="model_id" ref="model_ai_agent_run"/>
+            <field name="domain_force">['|', ('human_user_id', '=', user.id), ('agent_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- AI Agent Run: Manager Record Rule -->
+        <record id="rule_ai_agent_run_manager" model="ir.rule">
+            <field name="name">AI Run: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_run"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Approval: User Record Rule -->
+        <record id="rule_ai_agent_approval_user" model="ir.rule">
+            <field name="name">AI Approval: Own Approvals</field>
+            <field name="model_id" ref="model_ai_agent_approval"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('agent_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- AI Agent Approval: Manager Record Rule -->
+        <record id="rule_ai_agent_approval_manager" model="ir.rule">
+            <field name="name">AI Approval: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_approval"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Cron: User Record Rule -->
+        <record id="rule_ai_agent_cron_user" model="ir.rule">
+            <field name="name">AI Cron: Own Scheduled Jobs</field>
+            <field name="model_id" ref="model_ai_agent_cron"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Agent Cron: Manager Record Rule -->
+        <record id="rule_ai_agent_cron_manager" model="ir.rule">
+            <field name="name">AI Cron: Manager All Access</field>
+            <field name="model_id" ref="model_ai_agent_cron"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

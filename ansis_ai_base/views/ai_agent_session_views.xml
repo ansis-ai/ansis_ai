@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_agent_session_tree" model="ir.ui.view">
+        <field name="name">ai.agent.session.list</field>
+        <field name="model">ai.agent.session</field>
+        <field name="arch" type="xml">
+            <list string="Agent Sessions">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="agent_id"/>
+                <field name="channel_id"/>
+                <field name="message_count"/>
+                <field name="todo_count"/>
+                <field name="subtask_count"/>
+                <field name="state" 
+                       widget="badge" 
+                       decoration-success="state == 'active'" 
+                       decoration-warning="state == 'paused'" 
+                       decoration-muted="state == 'closed'"/>
+                <field name="last_activity"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_agent_session_form" model="ir.ui.view">
+        <field name="name">ai.agent.session.form</field>
+        <field name="model">ai.agent.session</field>
+        <field name="arch" type="xml">
+            <form string="AI Agent Session">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="active,paused,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Session Title"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="agent_id"/>
+                        </group>
+                        <group>
+                            <field name="channel_id"/>
+                            <field name="last_activity"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Conversation Messages" name="messages">
+                            <field name="message_ids">
+                                <list>
+                                    <field name="create_date" string="Time"/>
+                                    <field name="role" widget="badge" 
+                                           decoration-info="role == 'user'"
+                                           decoration-success="role == 'assistant'"
+                                           decoration-warning="role == 'tool'"
+                                           decoration-muted="role == 'system'"/>
+                                    <field name="content"/>
+                                    <field name="tool_call_id"/>
+                                    <field name="token_count"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="📋 Task Plan &amp; Todos" name="todos">
+                            <field name="todo_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="todo_id"/>
+                                    <field name="content"/>
+                                    <field name="status" widget="badge"
+                                           decoration-info="status == 'pending'"
+                                           decoration-warning="status == 'in_progress'"
+                                           decoration-success="status == 'completed'"
+                                           decoration-muted="status == 'cancelled'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="🔀 Delegated Subtasks" name="subtasks">
+                            <field name="subtask_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="child_agent_id"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'completed'"
+                                           decoration-danger="status == 'failed'"
+                                           decoration-info="status == 'running'"/>
+                                    <field name="result_summary"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="🛡️ Action Approvals" name="approvals">
+                            <field name="approval_ids">
+                                <list>
+                                    <field name="skill_id"/>
+                                    <field name="reason"/>
+                                    <field name="status" widget="badge"
+                                           decoration-warning="status == 'pending'"
+                                           decoration-success="status == 'approved'"
+                                           decoration-danger="status == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Runs &amp; Telemetry" name="runs">
+                            <field name="run_ids">
+                                <list>
+                                    <field name="id" string="Run #"/>
+                                    <field name="create_date" string="Started"/>
+                                    <field name="status" widget="badge" 
+                                           decoration-success="status == 'completed'"
+                                           decoration-danger="status == 'failed'"
+                                           decoration-info="status == 'running'"/>
+                                    <field name="steps"/>
+                                    <field name="total_tokens"/>
+                                    <field name="duration" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_agent_session" model="ir.actions.act_window">
+        <field name="name">Agent Sessions</field>
+        <field name="res_model">ai.agent.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No active AI sessions found.
+            </p>
+            <p>
+                Sessions are automatically created when human users interact with Virtual Agents.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ai_agent_session" 
+              name="Sessions &amp; Chats" 
+              parent="menu_ai_operations" 
+              action="action_ai_agent_session" 
+              sequence="10"/>
+</odoo>

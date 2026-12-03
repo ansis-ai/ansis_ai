@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Module Category -->
+        <record id="module_category_ai_agent" model="ir.module.category">
+            <field name="name">AI Agent System</field>
+            <field name="description">Manage AI Agent Virtual Users, Skills, Knowledge Base, and Settings</field>
+            <field name="sequence">35</field>
+        </record>
+
+        <!-- AI Agent User Group -->
+        <record id="group_ai_agent_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="module_category_ai_agent"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Allows interacting with AI agents, managing personal memories, and viewing own sessions.</field>
+        </record>
+
+        <!-- AI Agent Manager Group -->
+        <record id="group_ai_agent_manager" model="res.groups">
+            <field name="name">Administrator</field>
+            <field name="category_id" ref="module_category_ai_agent"/>
+            <field name="implied_ids" eval="[(4, ref('group_ai_agent_user')), (4, ref('base.group_system'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Full administrative access to AI Agents, Skills, Knowledge Collections, LLM Providers, and System Prompts.</field>
+        </record>
+
+        <!-- AI Agent Virtual Service User Group -->
+        <record id="group_ai_agent" model="res.groups">
+            <field name="name">AI Virtual Agent Service Account</field>
+            <field name="category_id" ref="module_category_ai_agent"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Dedicated internal group for Virtual AI Agent accounts with minimal permissions.</field>
+        </record>
+    </data>
+</odoo>

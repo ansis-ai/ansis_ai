@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- RAG Vector Knowledge Search Tool -->
+        <record id="skill_knowledge_search" model="ai.skill">
+            <field name="name">Search Knowledge Base (Semantic Search)</field>
+            <field name="code">odoo_knowledge_search</field>
+            <field name="sequence">5</field>
+            <field name="category">knowledge</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Perform semantic similarity search across knowledge base documents, company policies, and FAQs using pgvector.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "The search query or question to search the knowledge base for."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Max number of chunks to return (default: 4)."
+    }
+  },
+  "required": ["query"]
+}</field>
+            <field name="code_snippet">
+query = args.get('query') or ''
+limit = min(int(args.get('limit', 4)), 10)
+
+if not query:
+    result = {"error": "Query parameter is required."}
+else:
+    coll_ids = agent.knowledge_collection_ids.ids if agent and agent.knowledge_collection_ids else None
+    results = env['ai.knowledge.chunk'].similarity_search(query_text=query, collection_ids=coll_ids, limit=limit)
+    result = {"count": len(results), "chunks": results}
+            </field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

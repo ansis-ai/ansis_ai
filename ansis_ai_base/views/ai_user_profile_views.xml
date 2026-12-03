@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_user_profile_tree" model="ir.ui.view">
+        <field name="name">ai.user.profile.list</field>
+        <field name="model">ai.user.profile</field>
+        <field name="arch" type="xml">
+            <list string="AI User Profiles (USER.md)">
+                <field name="user_id"/>
+                <field name="partner_id"/>
+                <field name="preferred_language"/>
+                <field name="timezone"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_user_profile_form" model="ir.ui.view">
+        <field name="name">ai.user.profile.form</field>
+        <field name="model">ai.user.profile</field>
+        <field name="arch" type="xml">
+            <form string="User Profile (USER.md)">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="user_id" string="User"/>
+                        <h1><field name="user_id"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="preferred_language"/>
+                        </group>
+                        <group>
+                            <field name="timezone"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="USER.md (User Context &amp; Preferences)" name="markdown">
+                            <field name="user_markdown" widget="ace" options="{'mode': 'markdown'}" placeholder="# User Profile
+- Preferences
+- Communication Style
+- Context"/>
+                        </page>
+
+                        <page string="Long-Term Memories" name="memories">
+                            <field name="memory_ids">
+                                <list>
+                                    <field name="key"/>
+                                    <field name="value"/>
+                                    <field name="importance"/>
+                                    <field name="write_date"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Structured Preferences (JSON)" name="json_prefs">
+                            <field name="preferences_json" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_user_profile" model="ir.actions.act_window">
+        <field name="name">User Profiles (USER.md)</field>
+        <field name="res_model">ai.user.profile</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_ai_user_profile" 
+              name="User Profiles (USER.md)" 
+              parent="menu_ai_operations" 
+              action="action_ai_user_profile" 
+              sequence="40"/>
+</odoo>

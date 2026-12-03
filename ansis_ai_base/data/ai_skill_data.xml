@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Search & Read Odoo Records -->
+        <record id="skill_search_read" model="ai.skill">
+            <field name="name">Search &amp; Read Odoo Records</field>
+            <field name="code">odoo_search_read</field>
+            <field name="sequence">10</field>
+            <field name="category">system</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Search and read records from any Odoo model (e.g. res.partner, sale.order, account.move, project.task, product.template) matching a domain filter.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Odoo model technical name (e.g., 'res.partner', 'sale.order', 'account.move', 'project.task')."
+    },
+    "domain": {
+      "type": "array",
+      "description": "Odoo search domain as list of tuples/lists, e.g. [['is_company', '=', true], ['name', 'ilike', 'Acme']]. Default is empty list []."
+    },
+    "fields": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of field names to read (e.g. ['name', 'email', 'phone', 'state'])."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum number of records to return (default: 10, max: 50)."
+    },
+    "order": {
+      "type": "string",
+      "description": "Order by clause (e.g., 'id desc', 'create_date desc')."
+    }
+  },
+  "required": ["model"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+domain = args.get('domain') or []
+fields_to_read = args.get('fields') or ['id', 'display_name']
+limit = min(int(args.get('limit', 10)), 50)
+order = args.get('order') or 'id desc'
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    try:
+        records = env[model_name].search_read(domain, fields=fields_to_read, limit=limit, order=order)
+        result = {"count": len(records), "records": records}
+    except Exception as e:
+        result = {"error": str(e)}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 2. Lookup Partner & Customer Info -->
+        <record id="skill_get_partner_info" model="ai.skill">
+            <field name="name">Lookup Partner &amp; Customer Information</field>
+            <field name="code">odoo_get_partner_info</field>
+            <field name="sequence">15</field>
+            <field name="category">crm</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Look up detailed information, contact details, balance, and open transactions for a customer, supplier, or contact.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "partner_name": {
+      "type": "string",
+      "description": "Name or email of the customer or supplier to search for."
+    },
+    "partner_id": {
+      "type": "integer",
+      "description": "Exact ID of the partner if known."
+    }
+  }
+}</field>
+            <field name="code_snippet">
+partner_id = args.get('partner_id')
+partner_name = args.get('partner_name')
+
+domain = []
+if partner_id:
+    domain = [('id', '=', int(partner_id))]
+elif partner_name:
+    domain = ['|', ('name', 'ilike', partner_name), ('email', 'ilike', partner_name)]
+else:
+    domain = []
+
+partners = env['res.partner'].search_read(
+    domain,
+    fields=['id', 'name', 'email', 'phone', 'mobile', 'street', 'city', 'country_id', 'is_company', 'customer_rank', 'supplier_rank'],
+    limit=5
+)
+result = {"matches": len(partners), "partners": partners}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 3. Create Record -->
+        <record id="skill_create_record" model="ai.skill">
+            <field name="name">Create Odoo Record</field>
+            <field name="code">odoo_create_record</field>
+            <field name="sequence">20</field>
+            <field name="category">system</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Create a new record in Odoo (e.g., crm.lead, project.task, res.partner, mail.activity).</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Target model technical name (e.g. 'crm.lead', 'project.task', 'res.partner')."
+    },
+    "values": {
+      "type": "object",
+      "description": "Dictionary of field name and value pairs to write."
+    }
+  },
+  "required": ["model", "values"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+values = args.get('values') or {}
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    try:
+        new_rec = env[model_name].create(values)
+        result = {"id": new_rec.id, "display_name": new_rec.display_name, "success": True}
+    except Exception as e:
+        result = {"error": str(e), "success": False}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 4. Update Record -->
+        <record id="skill_write_record" model="ai.skill">
+            <field name="name">Update Odoo Record</field>
+            <field name="code">odoo_write_record</field>
+            <field name="sequence">25</field>
+            <field name="category">system</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Update existing record values in Odoo by record ID.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Target model technical name."
+    },
+    "id": {
+      "type": "integer",
+      "description": "ID of the record to update."
+    },
+    "values": {
+      "type": "object",
+      "description": "Dictionary of fields to update."
+    }
+  },
+  "required": ["model", "id", "values"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+rec_id = args.get('id')
+values = args.get('values') or {}
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    try:
+        rec = env[model_name].browse(int(rec_id)).exists()
+        if not rec:
+            result = {"error": f"Record {rec_id} not found in {model_name}.", "success": False}
+        else:
+            rec.write(values)
+            result = {"id": rec.id, "display_name": rec.display_name, "success": True}
+    except Exception as e:
+        result = {"error": str(e), "success": False}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 5. Hermes Todo & Planning Tool (odoo_manage_todo) -->
+        <record id="skill_manage_todo" model="ai.skill">
+            <field name="name">Manage Session Tasks &amp; Todo Plan</field>
+            <field name="code">odoo_manage_todo</field>
+            <field name="sequence">30</field>
+            <field name="category">planning</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Manage the step-by-step task decomposition and planning for this conversation session. Use this tool to plan multi-step operations, track execution progress (pending, in_progress, completed, cancelled), and keep your focus intact across long discussions.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "todos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Unique task ID, e.g. 'check_inv', 'step_1'"},
+          "content": {"type": "string", "description": "Task description"},
+          "status": {"type": "string", "enum": ["pending", "in_progress", "completed", "cancelled"]}
+        },
+        "required": ["content"]
+      },
+      "description": "List of todos to set or update. If omitted, returns the current active list."
+    },
+    "merge": {
+      "type": "boolean",
+      "description": "If true, updates existing items by id and appends new ones. If false, replaces the entire todo list."
+    }
+  }
+}</field>
+            <field name="code_snippet">
+todos_data = args.get('todos')
+merge = args.get('merge', True)
+session_obj = session
+
+if not session_obj:
+    result = {"error": "No active session context available for todos."}
+else:
+    if todos_data is not None:
+        updated = env['ai.agent.todo'].sync_session_todos(session_obj.id, todos_data, merge=merge)
+        result = {"todos": updated, "count": len(updated), "message": "Todos updated successfully."}
+    else:
+        current = env['ai.agent.todo']._format_todos_for_return(session_obj.todo_ids)
+        result = {"todos": current, "count": len(current)}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 6. Hermes Active Memory Tool (odoo_manage_memory) -->
+        <record id="skill_manage_memory" model="ai.skill">
+            <field name="name">Manage Long-Term Memories (MEMORY.md &amp; USER.md)</field>
+            <field name="code">odoo_manage_memory</field>
+            <field name="sequence">35</field>
+            <field name="category">knowledge</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Curate and maintain long-term memory across sessions. Use this tool to explicitly add, update, remove, or search permanent facts about the user (USER.md) or operational conventions and notes (MEMORY.md).</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["add", "replace", "remove", "search", "get_all"],
+      "description": "The memory action to perform."
+    },
+    "target": {
+      "type": "string",
+      "enum": ["memory", "user"],
+      "description": "Target store: 'memory' for agent operational notes, 'user' for user preferences and facts."
+    },
+    "key": {
+      "type": "string",
+      "description": "Topic or key identifier for the fact."
+    },
+    "value": {
+      "type": "string",
+      "description": "The content or detail to store/update."
+    },
+    "importance": {
+      "type": "number",
+      "description": "Importance rating from 1.0 to 10.0 (default 5.0)."
+    }
+  },
+  "required": ["action"]
+}</field>
+            <field name="code_snippet">
+action = args.get('action')
+target = args.get('target', 'user')
+key = args.get('key')
+value = args.get('value')
+importance = float(args.get('importance', 5.0))
+
+human_uid = user.id if user else env.uid
+agent_uid = agent.id if agent else False
+session_id = session.id if session else False
+
+if action == 'add' or action == 'replace':
+    if not key or not value:
+        result = {"error": "Key and value are required to store a memory."}
+    else:
+        rec = env['ai.agent.memory'].upsert_memory(
+            user_id=human_uid,
+            key=key,
+            value=value,
+            importance=importance,
+            agent_id=agent_uid,
+            session_id=session_id
+        )
+        result = {"success": True, "id": rec.id, "key": rec.key, "value": rec.value, "importance": rec.importance}
+
+elif action == 'remove':
+    if not key:
+        result = {"error": "Key is required to remove memory."}
+    else:
+        mem = env['ai.agent.memory'].search([('user_id', '=', human_uid), ('key', '=', key)])
+        if mem:
+            mem.unlink()
+            result = {"success": True, "message": f"Memory '{key}' removed."}
+        else:
+            result = {"success": False, "message": f"Memory '{key}' not found."}
+
+elif action == 'search':
+    query = args.get('query') or key or ''
+    mems = env['ai.agent.memory'].search([
+        ('user_id', '=', human_uid),
+        '|', ('key', 'ilike', query), ('value', 'ilike', query)
+    ], limit=10)
+    result = {"matches": len(mems), "memories": [{'key': m.key, 'value': m.value, 'importance': m.importance} for m in mems]}
+
+elif action == 'get_all':
+    mems = env['ai.agent.memory'].search([('user_id', '=', human_uid), ('active', '=', True)], order='importance desc')
+    result = {"count": len(mems), "memories": [{'key': m.key, 'value': m.value, 'importance': m.importance} for m in mems]}
+
+else:
+    result = {"error": f"Unsupported action '{action}'."}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 7. Hermes Sub-Agent Delegation Tool (odoo_delegate_task) -->
+        <record id="skill_delegate_task" model="ai.skill">
+            <field name="name">Delegate Subtask to Specialist Agent</field>
+            <field name="code">odoo_delegate_task</field>
+            <field name="sequence">40</field>
+            <field name="category">planning</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Delegate a focused subtask to a specialized child AI Agent with an isolated context. The subagent executes the goal with its own toolset and returns a synthesized summary result to you.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "agent_name_or_code": {
+      "type": "string",
+      "description": "Name or role code of the specialist agent to delegate to."
+    },
+    "goal": {
+      "type": "string",
+      "description": "Clear, standalone objective for the child agent to accomplish."
+    },
+    "context": {
+      "type": "string",
+      "description": "Essential background facts, IDs, and constraints needed by the child agent."
+    }
+  },
+  "required": ["agent_name_or_code", "goal"]
+}</field>
+            <field name="code_snippet">
+agent_identifier = args.get('agent_name_or_code')
+goal = args.get('goal')
+ctx_data = args.get('context', '')
+
+if not session:
+    result = {"error": "Sub-agent delegation requires an active session context."}
+else:
+    child = env['res.users'].search([
+        ('is_ai_agent', '=', True),
+        ('active', '=', True),
+        '|', ('name', 'ilike', agent_identifier), ('agent_role_id.code', '=', agent_identifier)
+    ], limit=1)
+
+    if not child:
+        result = {"error": f"Specialist agent '{agent_identifier}' not found."}
+    elif child.id == agent.id:
+        result = {"error": "Cannot delegate task recursively to yourself."}
+    else:
+        subtask = env['ai.agent.subtask'].create({
+            'name': goal[:80],
+            'parent_session_id': session.id,
+            'parent_agent_id': agent.id,
+            'child_agent_id': child.id,
+            'human_user_id': user.id if user else env.uid,
+            'goal': goal,
+            'context_data': ctx_data,
+        })
+        result = subtask.execute_subtask()
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 8. Hermes Clarify Tool (odoo_clarify) -->
+        <record id="skill_clarify" model="ai.skill">
+            <field name="name">Ask Clarification Question</field>
+            <field name="code">odoo_clarify</field>
+            <field name="sequence">45</field>
+            <field name="category">planning</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Ask the user a structured clarifying question or present multiple-choice options when user intent is ambiguous, requirements are missing, or a design decision must be picked.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "description": "The exact question to ask the human user."
+    },
+    "options": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Optional list of selectable answer options (e.g. ['Option A', 'Option B'])."
+    }
+  },
+  "required": ["question"]
+}</field>
+            <field name="code_snippet">
+question = args.get('question')
+options = args.get('options') or []
+
+msg_parts = [f"❓ **Clarification Needed**: {question}"]
+if options:
+    msg_parts.append("\n**Options**:")
+    for i, opt in enumerate(options, 1):
+        msg_parts.append(f"{i}. {opt}")
+
+final_msg = "\n".join(msg_parts)
+
+if session and session.channel_id:
+    session.channel_id.message_post(
+        body=final_msg,
+        message_type='comment',
+        subtype_xmlid='mail.mt_comment',
+        author_id=agent.partner_id.id if agent else False,
+    )
+
+result = {
+    "status": "clarification_requested",
+    "question": question,
+    "options": options,
+    "message": "Clarification question posted."
+}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- 9. Hermes Scheduled Autonomous Cron (odoo_schedule_cron) -->
+        <record id="skill_schedule_cron" model="ai.skill">
+            <field name="name">Schedule Autonomous Recurring Job</field>
+            <field name="code">odoo_schedule_cron</field>
+            <field name="sequence">50</field>
+            <field name="category">planning</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="description">Schedule a recurring autonomous background agent task that runs on a timer (e.g., 'Check unpaid invoices daily', 'Send weekly project report').</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "job_name": {
+      "type": "string",
+      "description": "Descriptive name for the scheduled job."
+    },
+    "prompt_instruction": {
+      "type": "string",
+      "description": "The full prompt / instructions the AI agent will execute on every run."
+    },
+    "interval_number": {
+      "type": "integer",
+      "description": "Number of units between runs (default: 1)."
+    },
+    "interval_type": {
+      "type": "string",
+      "enum": ["minutes", "hours", "days", "weeks", "months"],
+      "description": "Time unit for interval (default: days)."
+    }
+  },
+  "required": ["job_name", "prompt_instruction"]
+}</field>
+            <field name="code_snippet">
+job_name = args.get('job_name')
+prompt = args.get('prompt_instruction')
+int_num = int(args.get('interval_number', 1))
+int_type = args.get('interval_type', 'days')
+
+cron_job = env['ai.agent.cron'].create({
+    'name': job_name,
+    'agent_id': agent.id if agent else env.uid,
+    'user_id': user.id if user else env.uid,
+    'channel_id': session.channel_id.id if session and session.channel_id else False,
+    'interval_number': int_num,
+    'interval_type': int_type,
+    'prompt_instruction': prompt,
+    'active': True,
+})
+
+result = {
+    "success": True,
+    "job_id": cron_job.id,
+    "job_name": cron_job.name,
+    "next_run": cron_job.next_run,
+    "message": f"Scheduled recurring job '{job_name}' created successfully."
+}
+            </field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

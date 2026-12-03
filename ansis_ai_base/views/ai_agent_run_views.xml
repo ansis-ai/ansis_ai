@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_agent_run_tree" model="ir.ui.view">
+        <field name="name">ai.agent.run.list</field>
+        <field name="model">ai.agent.run</field>
+        <field name="arch" type="xml">
+            <list string="Agent Runs &amp; Telemetry">
+                <field name="id" string="Run #"/>
+                <field name="create_date" string="Started At"/>
+                <field name="session_id"/>
+                <field name="agent_id"/>
+                <field name="human_user_id"/>
+                <field name="status" 
+                       widget="badge" 
+                       decoration-success="status == 'completed'" 
+                       decoration-danger="status == 'failed'" 
+                       decoration-info="status == 'running'"/>
+                <field name="steps"/>
+                <field name="total_tokens"/>
+                <field name="duration" widget="float_time"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_agent_run_form" model="ir.ui.view">
+        <field name="name">ai.agent.run.form</field>
+        <field name="model">ai.agent.run</field>
+        <field name="arch" type="xml">
+            <form string="AI Agent Execution Run">
+                <header>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,running,completed,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="id" string="Run ID"/>
+                        <h1>Run #<field name="id" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="session_id"/>
+                            <field name="agent_id"/>
+                            <field name="human_user_id"/>
+                        </group>
+                        <group>
+                            <field name="steps"/>
+                            <field name="prompt_tokens"/>
+                            <field name="completion_tokens"/>
+                            <field name="total_tokens"/>
+                            <field name="duration" widget="float_time"/>
+                        </group>
+                    </group>
+
+                    <group string="Error Details" invisible="not error_message">
+                        <field name="error_message" nolabel="1" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Step Execution Logs" name="logs">
+                            <field name="log_ids">
+                                <list>
+                                    <field name="step_number"/>
+                                    <field name="step_type" widget="badge"/>
+                                    <field name="input_data"/>
+                                    <field name="output_data"/>
+                                    <field name="duration"/>
+                                    <field name="timestamp"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_agent_run" model="ir.actions.act_window">
+        <field name="name">Agent Runs &amp; Telemetry</field>
+        <field name="res_model">ai.agent.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_ai_agent_run" 
+              name="Telemetry &amp; Runs" 
+              parent="menu_ai_operations" 
+              action="action_ai_agent_run" 
+              sequence="50"/>
+</odoo>

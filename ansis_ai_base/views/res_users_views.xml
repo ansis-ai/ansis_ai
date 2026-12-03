@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_ai_agent" model="ir.ui.view">
+        <field name="name">res.users.form.ai.agent</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="🤖 AI Virtual Agent" name="ai_agent_settings">
+                    <group>
+                        <group string="Virtual Agent Status">
+                            <field name="is_ai_agent"/>
+                            <field name="agent_role_id" invisible="not is_ai_agent"/>
+                            <field name="agent_provider_id" invisible="not is_ai_agent"/>
+                            <field name="agent_max_steps" invisible="not is_ai_agent"/>
+                        </group>
+                        <group string="External Gateway Overrides" invisible="not is_ai_agent">
+                            <field name="hermes_endpoint" placeholder="http://localhost:8000/v1"/>
+                            <field name="hermes_api_key" password="True"/>
+                        </group>
+                    </group>
+
+                    <notebook invisible="not is_ai_agent">
+                        <page string="SOUL.md (Identity &amp; Personality)" name="soul">
+                            <field name="agent_soul" widget="ace" options="{'mode': 'markdown'}" placeholder="# Agent Persona, Ethics, and Guidelines"/>
+                        </page>
+
+                        <page string="System Prompt" name="system_prompt">
+                            <field name="agent_system_prompt" widget="ace" options="{'mode': 'markdown'}" placeholder="Specific operational instructions..."/>
+                        </page>
+
+                        <page string="Assigned Skills &amp; Tools" name="skills">
+                            <field name="agent_skill_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="category"/>
+                                    <field name="skill_type"/>
+                                    <field name="approval_required"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filter for Virtual Agents in Users View -->
+    <record id="view_users_search_ai_agent" model="ir.ui.view">
+        <field name="name">res.users.search.ai.agent</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='Inactive']" position="after">
+                <separator/>
+                <filter string="AI Virtual Agents" name="filter_ai_agents" domain="[('is_ai_agent', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Dedicated AI Virtual Users Action -->
+    <record id="action_ai_virtual_agents" model="ir.actions.act_window">
+        <field name="name">AI Virtual Agents</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_ai_agent', '=', True)]</field>
+        <field name="context">{'default_is_ai_agent': True}</field>
+    </record>
+
+    <menuitem id="menu_ai_virtual_agents" 
+              name="AI Virtual Agents" 
+              parent="menu_ai_config_root" 
+              action="action_ai_virtual_agents" 
+              sequence="5"/>
+</odoo>

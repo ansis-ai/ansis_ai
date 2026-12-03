@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_agent_approval_tree" model="ir.ui.view">
+        <field name="name">ai.agent.approval.list</field>
+        <field name="model">ai.agent.approval</field>
+        <field name="arch" type="xml">
+            <list string="Action Approvals">
+                <field name="create_date" string="Requested At"/>
+                <field name="agent_id"/>
+                <field name="user_id"/>
+                <field name="skill_id"/>
+                <field name="reason"/>
+                <field name="status" 
+                       widget="badge" 
+                       decoration-warning="status == 'pending'" 
+                       decoration-success="status == 'approved'" 
+                       decoration-danger="status == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_agent_approval_form" model="ir.ui.view">
+        <field name="name">ai.agent.approval.form</field>
+        <field name="model">ai.agent.approval</field>
+        <field name="arch" type="xml">
+            <form string="Action Approval Request">
+                <header>
+                    <button name="action_approve" 
+                            string="Approve &amp; Execute" 
+                            type="object" 
+                            class="oe_highlight" 
+                            icon="fa-check" 
+                            invisible="status != 'pending'"/>
+                    <button name="action_reject" 
+                            string="Reject Action" 
+                            type="object" 
+                            class="btn-secondary" 
+                            icon="fa-times" 
+                            invisible="status != 'pending'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="skill_id" string="Target Skill / Tool"/>
+                        <h1><field name="skill_id" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="agent_id" readonly="1"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="session_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="approver_id" readonly="1"/>
+                            <field name="create_date" string="Requested" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Reason &amp; Proposed Impact">
+                        <field name="reason" nolabel="1" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Parameters Payload (JSON)" name="payload">
+                            <field name="arguments_json" widget="ace" options="{'mode': 'json'}" readonly="1"/>
+                        </page>
+                        <page string="Execution Output" name="output" invisible="status == 'pending'">
+                            <field name="action_result" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <!-- Native Odoo Chatter & Activities -->
+                <chatter reload_on_attachment="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_agent_approval" model="ir.actions.act_window">
+        <field name="name">Action Approvals</field>
+        <field name="res_model">ai.agent.approval</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No pending action approvals.
+            </p>
+            <p>
+                When an AI Virtual Agent attempts to execute a high-risk or sensitive skill, an approval request is automatically queued here with an Odoo activity scheduled for your review.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ai_approvals"
+              name="Action Approvals"
+              parent="menu_ai_operations"
+              action="action_ai_agent_approval"
+              sequence="28"/>
+</odoo>

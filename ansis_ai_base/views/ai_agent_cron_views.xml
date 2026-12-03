@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_ai_agent_cron_tree" model="ir.ui.view">
+        <field name="name">ai.agent.cron.list</field>
+        <field name="model">ai.agent.cron</field>
+        <field name="arch" type="xml">
+            <list string="Scheduled Agent Workflows">
+                <field name="name"/>
+                <field name="agent_id"/>
+                <field name="interval_number"/>
+                <field name="interval_type"/>
+                <field name="channel_id"/>
+                <field name="cron_id"/>
+                <field name="next_run"/>
+                <field name="last_run"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_agent_cron_form" model="ir.ui.view">
+        <field name="name">ai.agent.cron.form</field>
+        <field name="model">ai.agent.cron</field>
+        <field name="arch" type="xml">
+            <form string="Autonomous Scheduled Agent Job">
+                <header>
+                    <button name="action_run_now" 
+                            string="Run Now" 
+                            type="object" 
+                            class="oe_highlight" 
+                            icon="fa-play"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_ir_cron" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-clock-o"
+                                invisible="not cron_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Odoo</span>
+                                <span class="o_stat_text">Scheduler</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Job Name"/>
+                        <h1><field name="name" placeholder="e.g. Daily Overdue Invoices Monitor"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Execution Schedule">
+                            <field name="agent_id"/>
+                            <field name="user_id"/>
+                            <field name="channel_id"/>
+                            <field name="cron_id" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Interval &amp; Next Run">
+                            <label for="interval_number" string="Repeat Every"/>
+                            <div class="o_row">
+                                <field name="interval_number" class="oe_inline"/>
+                                <field name="interval_type" class="oe_inline"/>
+                            </div>
+                            <field name="next_run"/>
+                            <field name="last_run"/>
+                        </group>
+                    </group>
+
+                    <group string="Autonomous Prompt Instructions">
+                        <field name="prompt_instruction" nolabel="1" placeholder="Describe the task instructions to execute on schedule (e.g. 'Search for open sale orders not confirmed for >3 days and post an alert table')..."/>
+                    </group>
+                </sheet>
+                <!-- Native Odoo Chatter -->
+                <chatter reload_on_attachment="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_agent_cron" model="ir.actions.act_window">
+        <field name="name">Scheduled Jobs (Cron)</field>
+        <field name="res_model">ai.agent.cron</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a recurring Autonomous Agent Job managed by Odoo Scheduler!
+            </p>
+            <p>
+                Scheduled jobs create native Odoo <code>ir.cron</code> scheduler records, allowing AI Virtual Agents to periodically monitor Odoo metrics and post alerts.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ai_cron"
+              name="Scheduled Jobs (Cron)"
+              parent="menu_ai_operations"
+              action="action_ai_agent_cron"
+              sequence="35"/>
+</odoo>

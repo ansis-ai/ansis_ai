@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-Level AI Agents Menu -->
+    <menuitem id="menu_ai_root" 
+              name="AI Agents" 
+              web_icon="ansis_ai_base,static/description/icon.png"
+              groups="group_ai_agent_user"
+              sequence="15"/>
+
+    <!-- Operations Submenu -->
+    <menuitem id="menu_ai_operations" 
+              name="Operations" 
+              parent="menu_ai_root" 
+              sequence="10"/>
+
+    <!-- Configuration Submenu -->
+    <menuitem id="menu_ai_config_root" 
+              name="Configuration" 
+              parent="menu_ai_root" 
+              groups="group_ai_agent_manager"
+              sequence="50"/>
+
+    <!-- Hosted Documentation Portal (Option A: Zensical + GitHub Pages) -->
+    <record id="action_open_ansis_ai_docs" model="ir.actions.act_url">
+        <field name="name">Documentation</field>
+        <field name="url">https://ansis-ai.github.io/ansis_ai/</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_ai_documentation"
+              name="Documentation"
+              parent="menu_ai_root"
+              action="action_open_ansis_ai_docs"
+              groups="group_ai_agent_user"
+              sequence="99"/>
+</odoo>

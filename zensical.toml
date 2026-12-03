@@ -1,0 +1,57 @@
+[project]
+site_name = "ANSIS AI Agent Suite — Odoo 18 Documentation"
+site_description = "Hermes Virtual Users, Dynamic Skills, pgvector RAG Knowledge Base, Discuss Integration, and FastAPI Streaming Gateway for Odoo 18 Community."
+site_author = "ANSIS Pte Ltd"
+site_url = "https://ansis-ai.github.io/ansis_ai/"
+repo_url = "https://github.com/ansis-ai/ansis_ai"
+repo_name = "ansis-ai/ansis_ai"
+
+nav = [
+    { "Home" = "index.md" },
+    { "Getting Started" = "01_GETTING_STARTED.md" },
+    { "Modules & Capabilities" = [
+        { "Core Engine (Hermes Virtual Users)" = "02_AI_CORE_ENGINE.md" },
+        { "pgvector Knowledge Base (RAG)" = "03_PGVECTOR_KNOWLEDGE_RAG.md" },
+        { "Discuss & Chatter (@Mentions)" = "04_DISCUSS_AND_CHATTER.md" },
+        { "REST & FastAPI Gateway" = "05_REST_AND_FASTAPI_GATEWAY.md" },
+        { "Security & Approvals" = "06_SECURITY_AND_APPROVALS.md" }
+    ] },
+    { "Architecture & Developer" = "07_ARCHITECTURE_AND_DEVELOPER.md" }
+]
+
+[project.theme]
+variant = "modern"
+features = [
+    "navigation.instant",
+    "navigation.instant.prefetch",
+    "navigation.instant.progress",
+    "navigation.tracking",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.footer",
+    "search.highlight",
+    "search.suggest",
+    "content.code.copy"
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "indigo"
+accent = "indigo"
+toggle = { icon = "material/brightness-7", name = "Switch to dark mode" }
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "indigo"
+accent = "indigo"
+toggle = { icon = "material/brightness-4", name = "Switch to light mode" }
+
+[project.markdown_extensions]
+"pymdownx.arithmatex" = { generic = true }
+"pymdownx.superfences" = {}
+"pymdownx.highlight" = {}
+"pymdownx.details" = {}
+"pymdownx.snippets" = {}
+"admonition" = {}
+"tables" = {}

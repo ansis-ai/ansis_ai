@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_knowledge_collection_user,ai.knowledge.collection.user,model_ai_knowledge_collection,ansis_ai_base.group_ai_agent_user,1,0,0,0
+access_ai_knowledge_collection_manager,ai.knowledge.collection.manager,model_ai_knowledge_collection,ansis_ai_base.group_ai_agent_manager,1,1,1,1
+access_ai_knowledge_collection_agent,ai.knowledge.collection.agent,model_ai_knowledge_collection,ansis_ai_base.group_ai_agent,1,0,0,0
+access_ai_knowledge_chunk_user,ai.knowledge.chunk.user,model_ai_knowledge_chunk,ansis_ai_base.group_ai_agent_user,1,0,0,0
+access_ai_knowledge_chunk_manager,ai.knowledge.chunk.manager,model_ai_knowledge_chunk,ansis_ai_base.group_ai_agent_manager,1,1,1,1
+access_ai_knowledge_chunk_agent,ai.knowledge.chunk.agent,model_ai_knowledge_chunk,ansis_ai_base.group_ai_agent,1,0,0,0
