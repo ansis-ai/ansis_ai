@@ -4,26 +4,27 @@ This guide explains how administrators configure LLM providers, pricing rules, p
 
 ---
 
-## 1. Using the Conduit Workspace & Quick-Ask
+## 1. Using Odoo Discuss, AI Studio & Quick-Ask
 
-### Opening the AI Workspace
-- Click **AI Workspace** in Odoo's top application menu (`ansis_ai_workspace`), OR
-- Press **`Alt+Shift+A`** (or click the **AI** icon in the top-right systray) from any Odoo screen to open the **Quick-Ask Drawer**.
+### Opening Chat, AI Studio, or Quick-Ask
+- Open **AI Agents** to manage **AI Virtual Agents** and click **Chat in Discuss** on any bot to start a streaming 1:1 DM thread ([Discuss & Chatter Guide](04_DISCUSS_AND_CHATTER.md)), OR
+- Open **AI Agents → Operations → AI Studio** for the 3-pane workspace with session files and persona inspector, OR
+- Press **`Alt+Shift+A`** (or click the **AI** icon in the top-right systray) from any Odoo screen to open the **Quick-Ask Drawer** (with one-click **Discuss** and **Workspace** buttons in the header).
 
 ### Context-Aware `Viewing` Chip
 When you trigger Quick-Ask while viewing a Customer, Sales Order, Invoice, or Task, Odoo automatically attaches a **`Viewing: <Record Name>`** chip. The agent immediately knows which record (`res_model`, `res_id`) and fields you are looking at, and any token usage logs for that turn are attributed back to that record.
 
 ### Inline Needs You Approvals
-Read-only tools (`odoo_record_summary`, `odoo_read_chatter`, `odoo_aggregate_kpi`) execute automatically within **your** Odoo access rights. Write, CLI, and external MCP tools pause and present an inline **Needs You** card inside the conversation:
-- **Allow once:** Runs this specific action and resumes the agent's reply.
-- **Allow for this chat:** Grants permission for this tool in the current session only (`ai.session.skill.grant`).
+Read-only tools (`odoo_record_summary`, `odoo_read_chatter`, `odoo_aggregate_kpi`) execute automatically within **your** Odoo access rights. Write, CLI, and external MCP tools pause and present an inline **Needs You** card inside both **Odoo Discuss** and **AI Studio**:
+- **Allow once / Approve Once:** Runs this specific action and resumes the agent's reply.
+- **Allow for this chat / Allow for Session:** Grants permission for this tool in the current session only (`ai.session.skill.grant`).
 - **Deny:** Cancels the tool call cleanly so the agent adjusts its response.
 
 ---
 
 ## 2. Managing Personal API Keys (Multi-Provider BYOK)
 
-Each user can supply their own encrypted API keys inside **Workspace → Settings (gear tab)** without administrator intervention:
+Each user can supply their own encrypted API keys inside **AI Agents → My AI Settings** (or the **Settings** rail inside **AI Studio**) without administrator intervention. Need a key first? See [User Guide & API Key Setup](11_USER_GUIDE_AND_API_KEYS.md#2-how-to-get-an-api-key).
 
 1. Select the provider pill: **Google Gemini**, **Ollama Cloud**, **OpenAI**, or **Anthropic Claude**.
 2. Paste your personal API key (`AIza...`, `ollama_...`, `sk-...`, or `sk-ant-...`) and click **Save Key**.
@@ -79,7 +80,7 @@ Navigate to **AI Agents → Configuration → Model Pricing & Billing Modes** to
 - **Why `REFERENCE.md` is On-Demand:** Unlike `SOUL.md` and `AGENTS.md` (short, always injected), `REFERENCE.md` is never dumped into every message. When non-empty, the agent receives a 1-line pointer and calls **`odoo_read_agent_reference`** only when it needs specific catalog sections.
 
 ### Editing Your Own `USER.md` (Self-Service)
-Open **Workspace → Settings (gear tab) → My User Context (`USER.md`)** to edit your own preferred language and Markdown profile (role, currency, reporting style, rules for assistants). Changes take effect immediately on your next message.
+Open **AI Agents → My AI Settings → My User Context (`USER.md`)** (or the **Settings** rail inside **AI Studio**) to edit your own preferred language and Markdown profile (role, currency, reporting style, rules for assistants). Changes take effect immediately on your next message.
 
 ### Semantic Long-Term Memory (`pgvector`)
 When agents or users store facts via `odoo_manage_memory` or **AI Agents → Memory**, `ai.agent.memory` automatically generates `1536`-dimension vectors and indexes them in PostgreSQL (`ai_agent_memory_embedding` HNSW index) for automatic semantic recall during future conversations.

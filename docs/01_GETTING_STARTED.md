@@ -37,10 +37,10 @@ For hardware-accelerated HNSW cosine similarity indexing (`1536` dimensions) on 
 
 ## 2. Installation
 
-### Recommended Workspace + Gemini + Ollama Cloud Install
+### Recommended Discuss-First + Gemini + Workspace Install
 ```bash
 odoo -c /path/to/odoo.conf -d <db_name> \
-  -i ansis_ai_base,ansis_ai_gemini,ansis_ai_workspace \
+  -i ansis_ai_base,ansis_ai_gemini,ansis_ai_discuss,ansis_ai_workspace \
   --stop-after-init
 ```
 
@@ -52,8 +52,8 @@ odoo -c /path/to/odoo.conf -d <db_name> \
 ```
 
 After installation:
-1. Open **AI Agents → Configuration → LLM Providers** (requires `AI Agent System / Administrator`) to verify Google Gemini, activate the pre-seeded **Ollama Cloud** (`https://ollama.com/v1`, `gemma4:31b`) provider, or configure OpenAI / Anthropic / Local Ollama.
-2. Users can enter personal encrypted API keys directly in **AI Workspace → Settings (BYOK)** across **Google Gemini**, **Ollama Cloud**, **OpenAI**, and **Anthropic Claude**.
-3. Assign or customize **Agent Roles** (`ai.agent.role`) and virtual **AI Users** (`res.users`) including `SOUL.md` and `AGENTS.md`.
-4. Launch **AI Workspace** from the top menu or press **`Alt+Shift+A`** anywhere in Odoo to open Quick-Ask.
+1. Follow the **[User Guide & API Key Setup](11_USER_GUIDE_AND_API_KEYS.md)** to obtain a Google AI Studio Gemini key (`https://aistudio.google.com/apikey`) or Ollama Cloud key (`https://ollama.com/settings/keys`).
+2. Users can enter personal encrypted API keys and `USER.md` context directly in **AI Agents → My AI Settings** across **Google Gemini**, **Ollama Cloud**, **OpenAI**, and **Anthropic Claude** (or administrators can enable a company fallback key under **AI Agents → Configuration → LLM Providers**).
+3. Open **AI Agents** (lands directly on **AI Virtual Agents**) to configure `SOUL.md`, `AGENTS.md`, `REFERENCE.md`, and assigned skills, then click **Chat in Discuss** to open a 1:1 DM.
+4. Press **`Alt+Shift+A`** anywhere in Odoo to open the Quick-Ask Drawer (with **Discuss** and **Workspace** buttons), or open **AI Agents → Operations → AI Studio**.
 5. Open **AI Agents → Documentation** anytime to jump back to this portal.

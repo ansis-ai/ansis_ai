@@ -1,6 +1,6 @@
 [project]
 site_name = "ANSIS AI Agent Suite — Odoo 18 Documentation"
-site_description = "Conduit-Style AI Workspace, Multi-Provider LLM Engine (Gemini, Ollama Cloud, OpenAI, Anthropic), Google ADK Multi-Agent Runtime, SOUL/AGENTS/USER/REFERENCE Personas, pgvector Semantic Memory & RAG, and FastAPI Streaming for Odoo 18 Community."
+site_description = "Discuss-First AI Agents & Conduit-Style AI Studio, Multi-Provider LLM Engine (Gemini, Ollama Cloud, OpenAI, Anthropic), Google ADK Runtime, SOUL/AGENTS/USER/REFERENCE Personas, pgvector Semantic Memory & RAG, and FastAPI Streaming for Odoo 18 Community."
 site_author = "ANSIS Pte Ltd"
 site_url = "https://ansis-ai.github.io/ansis_ai/"
 repo_url = "https://github.com/ansis-ai/ansis_ai"
@@ -8,9 +8,10 @@ repo_name = "ansis-ai/ansis_ai"
 
 nav = [
     { "Home" = "index.md" },
-    { "Requirements & Spec" = "08_REQUIREMENTS_AND_SPEC.md" },
+    { "User Guide & API Keys" = "11_USER_GUIDE_AND_API_KEYS.md" },
     { "Getting Started" = "01_GETTING_STARTED.md" },
     { "Conduit Workspace & Providers" = "09_CONDUIT_WORKSPACE_AND_PROVIDERS.md" },
+    { "Requirements & Spec" = "08_REQUIREMENTS_AND_SPEC.md" },
     { "Modules & Capabilities" = [
         { "Core Engine (Agents, Memory, Pricing & Tools)" = "02_AI_CORE_ENGINE.md" },
         { "pgvector Memory & Knowledge RAG" = "03_PGVECTOR_KNOWLEDGE_RAG.md" },
