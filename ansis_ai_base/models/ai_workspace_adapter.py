@@ -3,6 +3,7 @@ import json
 import logging
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
+from .ai_stream_engine import stream_native_turn_events
 
 _logger = logging.getLogger(__name__)
 
@@ -35,6 +36,8 @@ class AIWorkspaceAdapter(models.AbstractModel):
 
     @api.model
     def _get_stream_callable(self, adapter_code='native'):
+        if (adapter_code or 'native') == 'native':
+            return stream_native_turn_events
         return None
 
     @api.model

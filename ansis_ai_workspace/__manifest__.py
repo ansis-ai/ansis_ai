@@ -51,6 +51,8 @@ Modern 3-pane OWL 2 AI agent workspace inside Odoo 18 inspired by Hermes Conduit
             'ansis_ai_workspace/static/src/components/context_panel.js',
             'ansis_ai_workspace/static/src/components/byok_settings.xml',
             'ansis_ai_workspace/static/src/components/byok_settings.js',
+            'ansis_ai_workspace/static/src/components/settings_app.xml',
+            'ansis_ai_workspace/static/src/components/settings_app.js',
             'ansis_ai_workspace/static/src/components/workspace_app.xml',
             'ansis_ai_workspace/static/src/components/workspace_app.js',
             'ansis_ai_workspace/static/src/components/quick_ask_drawer.xml',

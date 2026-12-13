@@ -368,6 +368,34 @@ export const workspaceStoreService = {
             await action.doAction("ansis_ai_workspace.action_ansis_ai_workspace_app");
         };
 
+        const openAgentInDiscuss = async (agentId = null) => {
+            try {
+                const targetAgentId = agentId || state.selectedBotId || null;
+                const res = await rpc("/ansis_ai/discuss/open_dm", {
+                    agent_id: targetAgentId,
+                });
+                if (res && res.active_id) {
+                    state.drawerOpen = false;
+                    await action.doAction({
+                        type: "ir.actions.client",
+                        tag: "mail.action_discuss",
+                        context: {
+                            active_id: res.active_id,
+                        },
+                        params: {
+                            active_id: res.active_id,
+                        },
+                    });
+                }
+            } catch (err) {
+                notification.add(
+                    err?.data?.message ||
+                        "Install ANSIS AI Discuss Bridge or open Workspace to chat.",
+                    { type: "warning" }
+                );
+            }
+        };
+
         const openOdooRecord = async (resModel, resId) => {
             if (!resModel || !resId) {
                 return;
@@ -420,6 +448,7 @@ export const workspaceStoreService = {
             toggleDrawer,
             refreshViewingRecord,
             openFullWorkspace,
+            openAgentInDiscuss,
             openOdooRecord,
         };
     },

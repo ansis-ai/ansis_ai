@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.Message" t-inherit-mode="extension">
+        <xpath expr="//AttachmentList" position="after">
+            <DiscussApprovalCard
+                t-if="message.ai_approval"
+                approval="message.ai_approval"
+                messageId="message.id"/>
+        </xpath>
+    </t>
+</templates>

@@ -12,9 +12,15 @@
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            t-on-click="openInDiscuss"
+                            title="Continue in Odoo Discuss">
+                        <i class="fa fa-comments me-1"/>Discuss
+                    </button>
+                    <button type="button"
                             class="btn btn-sm btn-outline-primary"
                             t-on-click="openFull"
-                            title="Open Full Workspace">
+                            title="Open AI Studio Workspace">
                         <i class="fa fa-expand me-1"/>Workspace
                     </button>
                     <button type="button"

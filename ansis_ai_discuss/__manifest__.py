@@ -1,27 +1,30 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'Ansis AI Agent: Discuss & Chatter Integration',
-    'version': '18.0.1.0.0',
-    'category': 'Productivity/Artificial Intelligence',
-    'summary': 'Seamless Discuss and Chatter integration for AI Virtual Users (1:1 DMs, @Mentions, Action Approvals).',
+    'name': 'ANSIS AI Discuss Bridge',
+    'version': '18.0.2.0.0',
+    'category': 'Productivity/AI',
+    'summary': 'Live Streaming AI Chats & Inline Needs-You Cards in Odoo Discuss',
     'description': """
-Ansis AI Agent: Discuss & Chatter Integration
-=============================================
-Enables conversational interaction with AI Virtual Users across Odoo Discuss:
-
-* **Direct Messages (1:1 Chat)**: Message any AI Virtual User to automatically trigger asynchronous reasoning via `queue_job`.
-* **Group & Project Mentions**: Mention `@AgentName` in channels or record chatters to invoke the agent.
-* **Interactive Approval Alerts**: Real-time action approval notifications in Discuss channels.
+ANSIS AI Discuss Bridge
+=======================
+Integrates AI Virtual Agents directly into native Odoo Discuss 1:1 Direct Messages
+and Channel @mentions using the shared cursor-safe streaming engine:
+- Real-time chunk streaming into Discuss threads (Gemini, Ollama Cloud, OpenAI, Claude, ADK)
+- Inline "Needs You" approval & clarification cards inside mail.Message
+- One-click "Chat in Discuss" from AI Virtual Agent configuration
     """,
-    'author': 'Antigravity / Ansis Community',
-    'website': 'https://github.com/lohwswilson/ansis',
+    'author': 'ANSIS AI / Wilson Loh',
+    'website': 'https://ansis.com',
     'license': 'LGPL-3',
-    'depends': [
-        'ansis_ai_base',
-        'mail',
+    'depends': ['ansis_ai_base', 'mail'],
+    'data': [
+        'views/res_users_views.xml',
     ],
-    'data': [],
+    'assets': {
+        'web.assets_backend': [
+            'ansis_ai_discuss/static/src/core/common/**/*',
+        ],
+    },
     'installable': True,
     'application': False,
-    'auto_install': False,
 }

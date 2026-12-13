@@ -39,6 +39,10 @@ export class QuickAskDrawer extends Component {
     async openFull() {
         await this.store.openFullWorkspace();
     }
+
+    async openInDiscuss() {
+        await this.store.openAgentInDiscuss();
+    }
 }
 
 registry.category("main_components").add("ansis_ai_workspace.QuickAskDrawer", {

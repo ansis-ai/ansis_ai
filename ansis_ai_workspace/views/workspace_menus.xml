@@ -1,14 +1,25 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="action_ansis_ai_workspace_app" model="ir.actions.client">
-        <field name="name">AI Workspace</field>
+        <field name="name">AI Studio</field>
         <field name="tag">ansis_ai_workspace.app</field>
     </record>
 
-    <menuitem id="menu_ai_workspace_app"
-              name="Workspace"
+    <record id="action_ansis_ai_settings_app" model="ir.actions.client">
+        <field name="name">My AI Settings</field>
+        <field name="tag">ansis_ai_workspace.settings</field>
+    </record>
+
+    <menuitem id="menu_ai_settings_app"
+              name="My AI Settings"
               parent="ansis_ai_base.menu_ai_root"
+              action="action_ansis_ai_settings_app"
+              groups="ansis_ai_base.group_ai_agent_user"
+              sequence="15"/>
+
+    <menuitem id="menu_ai_workspace_app"
+              name="AI Studio"
+              parent="ansis_ai_base.menu_ai_operations"
               action="action_ansis_ai_workspace_app"
               groups="ansis_ai_base.group_ai_agent_user"
-              sequence="1"/>
+              sequence="40"/>
 </odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.SettingsApp">
+        <div class="o_action o_ansis_settings_app d-flex flex-column h-100 overflow-auto bg-view">
+            <ByokSettings/>
+        </div>
+    </t>
+</templates>

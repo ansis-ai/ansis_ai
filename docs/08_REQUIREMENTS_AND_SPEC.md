@@ -13,12 +13,12 @@ The suite avoids monolithic bloat and vendor lock-in by separating concerns acro
 
 | Addon | Depends On | Role |
 | :--- | :--- | :--- |
-| **`ansis_ai_base`** | `base`, `mail`, `queue_job` | Core runtime: virtual `res.users` bots, `SOUL.md` / `AGENTS.md` / `USER.md`, `pgvector` semantic memory (`ai.agent.memory` + `ai_agent_memory_embedding`), multi-provider BYOK vault (`ai.user.api.key`), `llm.model.price`, `ai.usage.log`, `llm.provider` OpenAI/Ollama Cloud SSE streaming, `ai.skill` (`python_method`, `server_action`, `composite`, `safe_eval`, `http_api`, `cli_command`, `mcp_tool`), `ai.mcp.server`, `ai.agent.session`, `ai.agent.todo`, `ai.agent.approval`, `ai.session.skill.grant`, and `ai.workspace.adapter`. |
+| **`ansis_ai_base`** | `base`, `mail`, `queue_job` | Core runtime: virtual `res.users` bots, `SOUL.md` / `AGENTS.md` / `USER.md` / `REFERENCE.md`, shared cursor-safe SSE streaming engine (`ai_stream_engine.py`), `pgvector` semantic memory (`ai.agent.memory` + `ai_agent_memory_embedding`), multi-provider BYOK vault (`ai.user.api.key`), `llm.model.price`, `ai.usage.log`, `llm.provider` OpenAI/Ollama Cloud SSE streaming, `ai.skill` (`python_method`, `server_action`, `composite`, `safe_eval`, `http_api`, `cli_command`, `mcp_tool`), `ai.mcp.server`, `ai.agent.session`, `ai.agent.todo`, `ai.agent.approval`, `ai.session.skill.grant`, and `ai.workspace.adapter`. |
 | **`ansis_ai_gemini`** | `ansis_ai_base` | Google Gemini engine built strictly on the official `google-genai >= 3.8.0` SDK (`from google import genai`) and `v1` Interactions API (`client.interactions.create(..., stream=True)`), multimodal `ir.attachment` bridge, Google Search grounding, and `gemini-embedding-2` (`output_dimensionality=1536`). |
-| **`ansis_ai_workspace`** | `ansis_ai_base`, `web`, `bus`, `mail` | Conduit-style OWL 2 UI (`ansis_ai_workspace.app`), global Systray Quick-Ask Drawer (`Alt+Shift+A`) with active Odoo record `Viewing` chip, hybrid SSE + `bus.bus` streaming controller, inline Needs You approvals, 4-provider BYOK settings tab, self-service `USER.md`, and Persona/Tools inspector. |
+| **`ansis_ai_workspace`** | `ansis_ai_base`, `web`, `bus`, `mail` | **AI Studio** 3-pane OWL 2 workspace (`Operations → AI Studio`), standalone **My AI Settings** client action (`ansis_ai_workspace.settings` for 4-provider BYOK + self-service `USER.md`), and global Systray Quick-Ask Drawer (`Alt+Shift+A`) with active Odoo record `Viewing` chip + **Discuss** jump button. |
 | **`ansis_ai_adk`** | `ansis_ai_base`, `ansis_ai_workspace` | Optional pluggable Google ADK (`google-adk`) + `LiteLlm` runtime behind `ai.workspace.adapter` (`adapter_code = 'adk'`), supporting `SequentialAgent`/`ParallelAgent`/`LoopAgent` multi-agent pipelines, `OdooSessionService`, `OdooPgVectorMemoryService`, Needs You `before_tool_callback` gate, and `after_model_callback` `ai.usage.log` telemetry. |
 | **`ansis_ai_knowledge`** | `ansis_ai_base` | Knowledge collections & chunks (`ai.knowledge.chunk`) backed by `pgvector` 1536-dim HNSW indexing + pure-Python cosine fallback, async `queue_job` embeddings, and `odoo_knowledge_search`. |
-| **`ansis_ai_discuss`** | `ansis_ai_base`, `mail` | Odoo Discuss 1:1 DMs, `@AgentName` channel/chatter mentions, async execution, and approval notifications. |
+| **`ansis_ai_discuss`** | `ansis_ai_base`, `mail` | Primary conversational UX inside native **Odoo Discuss**: live streaming 1:1 DMs & `@AgentName` mentions over `bus.bus` (`_bus_send_store`), inline **Needs You** OWL 2 cards in `mail.Message`, and **Chat in Discuss** buttons on AI Virtual Agents. |
 | **`ansis_ai_rest`** | `ansis_ai_base`, `base_rest`, `fastapi` | OCA `fastapi` SSE streaming endpoints, OpenAPI `/api/v1/docs`, and OCA `base_rest` services. |
 
 ### Pluggable Workspace Boundary (`ai.workspace.adapter`)
@@ -108,13 +108,16 @@ All agent capabilities are modeled as `ai.skill` records executed inside the inv
 
 ---
 
-## 6. Conduit-Style Workspace UI, SSE Streaming & Security
+## 6. Discuss-First UX, AI Studio Workspace & Security
 
-- **3-Pane OWL 2 Workspace (`ansis_ai_workspace.app`):**
-  - Left navigation rail (`Chats`, `Bots`, `Needs You`, `Settings`), collapsible searchable/pinnable/archivable session & bot sidebar, central markdown transcript with collapsible Thinking & Tool cards, Google Search citation pills, drag/drop/paste file attachments, `/commands`, Stop/Interrupt button, and collapsible Right Context Panel (Active Odoo Record, Session Files, Cost/Token stats, and Identity/`SOUL.md`/`AGENTS.md`/`REFERENCE.md`/Tools Inspector & Editor for managers).
-  - Self-service Settings panel includes **4-provider BYOK keys** and **My User Context (`USER.md`)** Markdown editor.
+- **Configuration-First `AI Agents` App (`ansis_ai_base` + `ansis_ai_workspace`):**
+  - Managers land directly on **AI Virtual Agents** (`res.users` configuration with **Chat in Discuss** triggers); users access **My AI Settings** (`ansis_ai_workspace.settings`: 4-provider BYOK keys + `USER.md` Markdown editor).
+  - The full **3-Pane AI Studio Workspace** (`ansis_ai_workspace.app`) remains accessible under **AI Agents → Operations → AI Studio** for session files, cost/token rollups, and persona editing.
+- **Native Odoo Discuss Streaming & Inline Needs You (`ansis_ai_discuss`):**
+  - Shared `ai_stream_engine.py` streams live replies into 1:1 DMs and `@mention` threads via short-lived cursors + `_bus_send_store`.
+  - Gated skills render inline OWL 2 **DiscussApprovalCard** (`Approve Once`, `Allow for Session`, `Deny`, or clarification answers) inside `mail.Message` and automatically resume the turn upon resolution.
 - **Global Systray Quick-Ask Drawer (`Alt+Shift+A`):**
-  - Accessible from anywhere in Odoo; automatically reads the active Form/List view's `res_model` and `res_id` into a removable `Viewing` context chip.
+  - Accessible from anywhere in Odoo; automatically reads the active Form/List view's `res_model` and `res_id` into a removable `Viewing` context chip, with quick buttons to jump into **Discuss** or **AI Studio Workspace**.
 - **Short-Lived Cursor SSE Streaming:**
   - `/ansis_ai/workspace/stream` opens short-lived `registry.cursor()` transactions per DB step (`with_env`), committing and releasing the PostgreSQL connection **before** streaming external Gemini or OpenAI/Ollama Cloud HTTP responses so the PostgreSQL worker pool is never starved.
 - **Fernet Multi-Provider BYOK Isolation:**

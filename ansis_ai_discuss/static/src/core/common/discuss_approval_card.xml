@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_discuss.DiscussApprovalCard">
+        <div class="o-ansis-discuss-approval-card mt-2 p-3 rounded border"
+             t-att-class="approval.status === 'pending' ? 'is-pending' : 'is-resolved'">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill"
+                          t-att-class="approval.status === 'pending' ? 'text-bg-warning' : (approval.status === 'approved' ? 'text-bg-success' : 'text-bg-secondary')"
+                          t-esc="statusBadgeLabel"/>
+                    <span class="fw-semibold small"
+                          t-esc="approval.request_type === 'clarification' ? 'Clarification Requested' : (approval.skill_name || 'Tool Execution Approval')"/>
+                </div>
+                <span class="text-muted smaller" t-esc="approval.agent_name"/>
+            </div>
+
+            <div t-if="approval.reason" class="small mb-2" t-esc="approval.reason"/>
+
+            <details t-if="formattedArgs" class="mb-2">
+                <summary class="small text-muted cursor-pointer">Parameters</summary>
+                <pre class="o-ansis-approval-args p-2 mt-1 mb-0 rounded small overflow-auto" t-esc="formattedArgs"/>
+            </details>
+
+            <t t-if="approval.status === 'pending'">
+                <t t-if="approval.request_type === 'clarification'">
+                    <div t-if="approval.options and approval.options.length" class="d-flex flex-wrap gap-1 mb-2">
+                        <t t-foreach="approval.options" t-as="opt" t-key="opt_index">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    t-att-disabled="state.busy"
+                                    t-on-click="() => this.submitAnswer(opt)"
+                                    t-esc="opt"/>
+                        </t>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Type your answer..."
+                               t-model="state.answer"
+                               t-att-disabled="state.busy"/>
+                        <button type="button"
+                                class="btn btn-primary"
+                                t-att-disabled="state.busy or !state.answer.trim()"
+                                t-on-click="() => this.submitAnswer(state.answer)">
+                            Send Answer
+                        </button>
+                    </div>
+                </t>
+                <div t-else="" class="d-flex flex-wrap gap-2">
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            t-att-disabled="state.busy"
+                            t-on-click="() => this.decide('once')">
+                        Approve Once
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            t-att-disabled="state.busy"
+                            t-on-click="() => this.decide('session')">
+                        Allow for Session
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            t-att-disabled="state.busy"
+                            t-on-click="() => this.decide('deny')">
+                        Deny
+                    </button>
+                </div>
+            </t>
+            <div t-else="" class="small text-muted">
+                <t t-if="approval.user_answer">
+                    Answer: <strong t-esc="approval.user_answer"/>
+                </t>
+                <t t-else="">
+                    Resolved (<t t-esc="approval.status"/>).
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>
