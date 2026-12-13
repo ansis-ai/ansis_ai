@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.ApprovalCard">
+        <div t-attf-class="o-ai-approval-card #{props.approval.status === 'approved' ? 'resolved-approved' : ''} #{props.approval.status === 'rejected' ? 'resolved-rejected' : ''}">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+                <div class="fw-bold d-flex align-items-center gap-2">
+                    <i t-attf-class="fa #{props.approval.request_type === 'clarification' ? 'fa-question-circle text-info' : 'fa-shield text-warning'}"/>
+                    <span t-if="props.approval.request_type === 'clarification'">Clarification Needed</span>
+                    <span t-else="" t-esc="`Needs You: ${props.approval.skill_name || 'Action Approval'}`"/>
+                </div>
+                <span class="badge text-bg-secondary" t-esc="props.approval.status"/>
+            </div>
+
+            <div class="small mb-2" t-esc="props.approval.reason"/>
+
+            <pre t-if="formattedArgs"
+                 class="o-ai-code-block mb-2"
+                 style="max-height: 130px; font-size: 11.5px;"><code t-esc="formattedArgs"/></pre>
+
+            <!-- Clarification mode -->
+            <t t-if="props.approval.status === 'pending' and props.approval.request_type === 'clarification'">
+                <div t-if="props.approval.options and props.approval.options.length" class="d-flex flex-wrap gap-1 mb-2">
+                    <t t-foreach="props.approval.options" t-as="opt" t-key="opt_index">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                t-att-disabled="local.busy"
+                                t-on-click="() => this.submitClarification(opt)"
+                                t-esc="opt"/>
+                    </t>
+                </div>
+                <div class="input-group input-group-sm">
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Type your answer..."
+                           t-model="local.answer"
+                           t-att-disabled="local.busy"/>
+                    <button type="button"
+                            class="btn btn-primary"
+                            t-att-disabled="local.busy or !local.answer.trim()"
+                            t-on-click="() => this.submitClarification(local.answer)">
+                        Reply
+                    </button>
+                </div>
+            </t>
+
+            <!-- Action Approval mode -->
+            <t t-elif="props.approval.status === 'pending'">
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button"
+                            class="btn btn-sm btn-success"
+                            t-att-disabled="local.busy"
+                            t-on-click="() => this.decide('once')">
+                        <i class="fa fa-check me-1"/>Allow once
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-success"
+                            t-att-disabled="local.busy"
+                            t-on-click="() => this.decide('session')">
+                        Allow for this chat
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            t-att-disabled="local.busy"
+                            t-on-click="() => this.decide('deny')">
+                        <i class="fa fa-times me-1"/>Deny
+                    </button>
+                </div>
+            </t>
+
+            <div t-elif="props.approval.decision_scope" class="small text-muted mt-1">
+                Decision: <strong t-esc="props.approval.decision_scope"/>
+                <span t-if="props.approval.user_answer" t-esc="` — ${props.approval.user_answer}`"/>
+            </div>
+        </div>
+    </t>
+</templates>

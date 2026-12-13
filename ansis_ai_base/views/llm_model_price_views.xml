@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_llm_model_price_list" model="ir.ui.view">
+        <field name="name">llm.model.price.list</field>
+        <field name="model">llm.model.price</field>
+        <field name="arch" type="xml">
+            <list string="Model Pricing &amp; Billing Rules" editable="bottom">
+                <field name="name"/>
+                <field name="provider_type"/>
+                <field name="model_name"/>
+                <field name="billing_mode"/>
+                <field name="input_cost_per_1m"/>
+                <field name="cached_input_cost_per_1m"/>
+                <field name="output_cost_per_1m"/>
+                <field name="effective_from"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_llm_model_price" model="ir.actions.act_window">
+        <field name="name">Model Pricing</field>
+        <field name="res_model">llm.model.price</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_llm_model_price"
+              name="Model Pricing"
+              parent="menu_ai_config_root"
+              action="action_llm_model_price"
+              sequence="15"/>
+</odoo>

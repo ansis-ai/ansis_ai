@@ -5,7 +5,7 @@ from odoo import models, fields
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    default_ai_provider_id = fields.Many2one(
+    ai_default_provider_id = fields.Many2one(
         'llm.provider',
         string="Default AI / LLM Provider",
         config_parameter='ansis_ai_agent.default_provider_id',

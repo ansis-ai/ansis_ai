@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.ChatStage">
+        <main class="o-ai-stage">
+            <!-- Header -->
+            <header class="o-ai-stage-header">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <i class="fa fa-android text-primary"/>
+                    <span class="fw-bold text-truncate" t-esc="(activeSess and activeSess.name) or 'New AI Chat'"/>
+                    <span t-if="activeSess" class="badge text-bg-light border" t-esc="activeSess.agent_name"/>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <select t-if="activeSess and state.models.length"
+                            class="form-select form-select-sm"
+                            style="width: auto;"
+                            t-att-value="activeSess.model_override || 'gemini-4-hydrogen'"
+                            t-on-change="onModelChange">
+                        <t t-foreach="state.models" t-as="m" t-key="m.id">
+                            <option t-att-value="m.id" t-esc="m.name"/>
+                        </t>
+                    </select>
+
+                    <button t-if="activeSess"
+                            type="button"
+                            t-attf-class="btn btn-sm #{activeSess.enable_web_search ? 'btn-primary' : 'btn-outline-secondary'}"
+                            title="Toggle Google Search Grounding"
+                            t-on-click="onToggleSearch">
+                        <i class="fa fa-globe me-1"/>Search
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            title="Toggle Context Panel"
+                            t-on-click="onToggleContextPanel">
+                        <i class="fa fa-columns"/>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Missing API Key Banner -->
+            <div t-if="state.loaded and !state.byok.ready"
+                 class="alert alert-warning rounded-0 mb-0 py-2 px-3 d-flex align-items-center justify-content-between">
+                <span class="small">
+                    <i class="fa fa-key me-1"/>
+                    No Gemini API key configured yet. Add your personal BYOK key in Settings to start chatting.
+                </span>
+                <button type="button" class="btn btn-sm btn-warning" t-on-click="openSettings">
+                    Configure Key
+                </button>
+            </div>
+
+            <!-- Transcript -->
+            <div class="o-ai-transcript" t-ref="transcript">
+                <div t-if="!state.messages.length and !state.streaming"
+                     class="my-auto text-center text-muted py-5">
+                    <i class="fa fa-comments-o fa-3x mb-3 opacity-50"/>
+                    <div class="fw-semibold fs-5 mb-1">Start a conversation with your Odoo AI Agent</div>
+                    <div class="small">Ask about records, drop PDFs or screenshots, or enable Search for grounded web answers.</div>
+                </div>
+
+                <t t-foreach="state.messages" t-as="msg" t-key="msg.id">
+                    <MessageBubble message="msg"/>
+                </t>
+
+                <!-- Live Streaming Bubble -->
+                <div t-if="state.streaming" class="o-ai-msg-row role-assistant">
+                    <details t-if="state.streamBuffer.thought" class="o-ai-thought-box" open="open">
+                        <summary class="fw-semibold text-muted">
+                            <i class="fa fa-lightbulb-o me-1"/>Thinking...
+                        </summary>
+                        <div class="mt-1 small text-muted" t-esc="state.streamBuffer.thought"/>
+                    </details>
+
+                    <div t-if="state.streamBuffer.toolSteps.length" class="o-ai-tool-box">
+                        <t t-foreach="state.streamBuffer.toolSteps" t-as="ts" t-key="ts.id">
+                            <div class="small d-flex align-items-center gap-2">
+                                <i t-attf-class="fa #{ts.status === 'running' ? 'fa-spinner fa-spin text-primary' : 'fa-check text-success'}"/>
+                                <code t-esc="ts.name"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="o-ai-bubble">
+                        <t t-if="state.streamBuffer.text">
+                            <div t-out="streamingHtml"/>
+                        </t>
+                        <span t-else="" class="text-muted small">
+                            <i class="fa fa-circle-o-notch fa-spin me-1"/>Thinking...
+                        </span>
+                    </div>
+
+                    <div t-if="state.streamBuffer.citations.length" class="o-ai-citations">
+                        <t t-foreach="state.streamBuffer.citations" t-as="cit" t-key="cit.url">
+                            <a class="o-ai-citation-pill" t-att-href="cit.url" target="_blank" rel="noopener noreferrer">
+                                <i class="fa fa-globe me-1"/>
+                                <span t-esc="cit.title || cit.url"/>
+                            </a>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Composer -->
+            <Composer/>
+        </main>
+    </t>
+</templates>

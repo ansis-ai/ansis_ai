@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.Composer">
+        <div class="o-ai-composer-wrap"
+             t-on-dragover.prevent="onDragOver"
+             t-on-drop.prevent="onDrop">
+
+            <!-- Slash Command Autocomplete -->
+            <div t-if="filteredSlashCommands.length" class="o-ai-slash-menu">
+                <t t-foreach="filteredSlashCommands" t-as="cmd" t-key="cmd.cmd">
+                    <button type="button"
+                            class="w-100 text-start btn btn-sm btn-light border-0 rounded-0 d-flex justify-content-between px-3 py-2"
+                            t-on-click="() => this.applySlashCommand(cmd)">
+                        <code t-esc="cmd.cmd"/>
+                        <span class="small text-muted" t-esc="cmd.desc"/>
+                    </button>
+                </t>
+            </div>
+
+            <!-- Active Viewing Record Chip & Staged Attachments -->
+            <div t-if="(state.viewingRecord and !state.viewingDismissed) or local.stagedFiles.length"
+                 class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span t-if="state.viewingRecord and !state.viewingDismissed" class="o-ai-viewing-chip">
+                    <i class="fa fa-eye"/>
+                    <span t-esc="`Viewing: ${state.viewingRecord.display_name}`"/>
+                    <button type="button"
+                            class="btn btn-sm p-0 border-0 bg-transparent text-muted ms-1"
+                            title="Detach record context"
+                            t-on-click="dismissViewing">
+                        <i class="fa fa-times"/>
+                    </button>
+                </span>
+
+                <t t-foreach="local.stagedFiles" t-as="att" t-key="att.id">
+                    <span class="badge text-bg-light border d-inline-flex align-items-center gap-1 py-1 px-2">
+                        <i t-attf-class="fa #{att.is_image ? 'fa-image' : 'fa-file-pdf-o'}"/>
+                        <span t-esc="att.name"/>
+                        <button type="button"
+                                class="btn btn-sm p-0 border-0 bg-transparent text-danger ms-1"
+                                t-on-click="() => this.removeAttachment(att.id)">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </span>
+                </t>
+            </div>
+
+            <div class="o-ai-composer-box">
+                <textarea t-ref="textarea"
+                          rows="2"
+                          t-att-placeholder="props.compact ? 'Ask about this Odoo record... (Enter to send)' : 'Message agent, drop files, or type / for commands...'"
+                          t-model="local.text"
+                          t-on-keydown="onKeyDown"
+                          t-on-paste="onPaste"
+                          t-att-disabled="state.streaming"/>
+
+                <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top">
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="file"
+                               t-ref="fileInput"
+                               class="d-none"
+                               multiple="multiple"
+                               t-on-change="onFilePicked"/>
+                        <button type="button"
+                                class="btn btn-sm btn-light border-0"
+                                title="Attach PDF, image, CSV, or audio"
+                                t-att-disabled="local.uploading or state.streaming"
+                                t-on-click="triggerFilePicker">
+                            <i t-attf-class="fa #{local.uploading ? 'fa-spinner fa-spin' : 'fa-paperclip'}"/>
+                        </button>
+                        <button t-if="!state.viewingRecord or state.viewingDismissed"
+                                type="button"
+                                class="btn btn-sm btn-light border-0"
+                                title="Re-attach active Odoo record"
+                                t-on-click="reattachViewing">
+                            <i class="fa fa-eye"/>
+                        </button>
+                        <span class="small text-muted d-none d-md-inline">
+                            Enter to send · Shift+Enter newline
+                        </span>
+                    </div>
+
+                    <div>
+                        <button t-if="state.streaming"
+                                type="button"
+                                class="btn btn-sm btn-danger"
+                                t-on-click="onStop">
+                            <i class="fa fa-stop me-1"/>Stop
+                        </button>
+                        <button t-else=""
+                                type="button"
+                                class="btn btn-sm btn-primary"
+                                t-att-disabled="!canSend"
+                                t-on-click="onSend">
+                            <i class="fa fa-paper-plane me-1"/>Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_llm_provider_form_gemini" model="ir.ui.view">
+        <field name="name">llm.provider.form.gemini</field>
+        <field name="model">llm.provider</field>
+        <field name="inherit_id" ref="ansis_ai_base.view_llm_provider_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='api_base']" position="attributes">
+                <attribute name="invisible">provider_type == 'gemini'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='api_key']" position="attributes">
+                <attribute name="invisible">provider_type == 'gemini'</attribute>
+            </xpath>
+            <xpath expr="//group[@name='model_parameters']" position="after">
+                <group string="Google Gemini Interactions API" invisible="provider_type != 'gemini'">
+                    <group>
+                        <field name="gemini_thinking_level"/>
+                        <field name="gemini_enable_search"/>
+                    </group>
+                    <group>
+                        <field name="gemini_store_interactions"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

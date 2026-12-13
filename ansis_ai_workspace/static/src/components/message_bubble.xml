@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.MessageBubble">
+        <!-- Hide raw internal tool result rows unless rendering inline approval -->
+        <t t-if="props.message.role !== 'tool'">
+            <div t-attf-class="o-ai-msg-row role-#{props.message.role}">
+                <!-- Inline Needs You card -->
+                <t t-if="props.message.approval">
+                    <ApprovalCard approval="props.message.approval"/>
+                </t>
+                <t t-else="">
+                    <!-- Collapsible Thinking Trace -->
+                    <details t-if="props.message.thinking" class="o-ai-thought-box">
+                        <summary class="cursor-pointer fw-semibold text-muted">
+                            <i class="fa fa-lightbulb-o me-1"/>Thinking trace
+                        </summary>
+                        <div class="mt-1 small text-muted" t-out="thinkingHtml"/>
+                    </details>
+
+                    <!-- Collapsible Tool Calls -->
+                    <details t-if="props.message.tool_calls and props.message.tool_calls.length" class="o-ai-tool-box">
+                        <summary class="cursor-pointer fw-semibold text-muted">
+                            <i class="fa fa-wrench me-1"/>
+                            <t t-esc="`Tool calls (${props.message.tool_calls.length})`"/>
+                        </summary>
+                        <div class="mt-1 d-flex flex-column gap-1">
+                            <t t-foreach="props.message.tool_calls" t-as="tc" t-key="tc.id || tc_index">
+                                <div class="small">
+                                    <code t-esc="(tc.function and tc.function.name) or tc.name"/>
+                                    <span class="text-muted ms-1" t-esc="(tc.function and tc.function.arguments) or ''"/>
+                                </div>
+                            </t>
+                        </div>
+                    </details>
+
+                    <!-- Viewing Record Chip Snapshot -->
+                    <div t-if="props.message.metadata and props.message.metadata.viewing"
+                         class="o-ai-viewing-chip mb-1">
+                        <i class="fa fa-eye"/>
+                        <span t-esc="`Viewing: ${props.message.metadata.viewing.display_name}`"/>
+                    </div>
+
+                    <!-- Attachments Mosaic -->
+                    <div t-if="props.message.attachments and props.message.attachments.length"
+                         class="d-flex flex-wrap gap-2 mb-1">
+                        <t t-foreach="props.message.attachments" t-as="att" t-key="att.id">
+                            <a t-if="att.is_image" t-att-href="att.url" target="_blank" rel="noopener noreferrer">
+                                <img t-att-src="att.url"
+                                     t-att-alt="att.name"
+                                     class="rounded border"
+                                     style="max-width: 180px; max-height: 140px; object-fit: cover;"/>
+                            </a>
+                            <a t-else=""
+                               t-att-href="att.url"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="badge text-bg-light border text-decoration-none p-2">
+                                <i class="fa fa-paperclip me-1"/>
+                                <span t-esc="att.name"/>
+                            </a>
+                        </t>
+                    </div>
+
+                    <!-- Message Body -->
+                    <div t-if="props.message.content" class="o-ai-bubble" t-out="contentHtml"/>
+
+                    <!-- Google Search Citations -->
+                    <div t-if="props.message.citations and props.message.citations.length" class="o-ai-citations">
+                        <t t-foreach="props.message.citations" t-as="cit" t-key="cit.url || cit_index">
+                            <a class="o-ai-citation-pill"
+                               t-att-href="cit.url"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               t-att-title="cit.title || cit.url">
+                                <i class="fa fa-globe me-1"/>
+                                <span t-esc="cit.title || cit.url"/>
+                            </a>
+                        </t>
+                    </div>
+
+                    <!-- Telemetry Footer Pill (model, tokens, cost, latency) -->
+                    <div t-if="usageMetaText"
+                         class="text-muted mt-1 px-1"
+                         style="font-size: 11px; opacity: 0.78;">
+                        <i class="fa fa-tachometer me-1"/>
+                        <span t-esc="usageMetaText"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </t>
+</templates>

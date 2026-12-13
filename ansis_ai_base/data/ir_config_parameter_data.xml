@@ -11,5 +11,10 @@
             <field name="key">ansis_ai_agent.enable_auto_memory</field>
             <field name="value">True</field>
         </record>
+
+        <record id="config_ai_cli_allowed_binaries" model="ir.config_parameter">
+            <field name="key">ansis_ai.cli_allowed_binaries</field>
+            <field name="value">git,jq,python3,curl,ls,cat,rg</field>
+        </record>
     </data>
 </odoo>

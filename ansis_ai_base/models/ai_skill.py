@@ -1,9 +1,18 @@
 # -*- coding: utf-8 -*-
+import ipaddress
 import json
 import logging
+import re
+import socket
+import subprocess
+from urllib.parse import quote_plus, urlparse
+
+import requests
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, AccessError
+from odoo.tools import safe_eval as safe_eval_mod
 from odoo.tools.safe_eval import safe_eval
+from . import crypto_utils
 
 _logger = logging.getLogger(__name__)
 
@@ -62,7 +71,67 @@ class AISkill(models.Model):
         ('server_action', 'Odoo Server Action (ir.actions.server)'),
         ('composite', 'Composite Skill Actions'),
         ('safe_eval', 'SafeEval Python Code'),
+        ('http_api', 'HTTP / REST API Call'),
+        ('cli_command', 'Sandboxed CLI Command'),
+        ('mcp_tool', 'Remote MCP Tool'),
     ], string="Execution Type", default='python_method', required=True)
+
+    # HTTP / REST API fields
+    http_method = fields.Selection([
+        ('GET', 'GET'),
+        ('POST', 'POST'),
+        ('PUT', 'PUT'),
+        ('PATCH', 'PATCH'),
+        ('DELETE', 'DELETE'),
+    ], string="HTTP Method", default='GET')
+    http_url_template = fields.Char(
+        string="URL Template",
+        help="HTTPS URL with optional {param} placeholders (e.g. https://api.example.com/items/{item_id}).",
+    )
+    http_headers_json = fields.Text(string="HTTP Headers (JSON)", default='{}')
+    http_body_template = fields.Text(
+        string="JSON Body Template",
+        help="Optional JSON template with {param} placeholders. If omitted on POST/PUT/PATCH, arguments dict is sent as JSON.",
+    )
+    http_timeout = fields.Integer(string="HTTP Timeout (s)", default=30)
+    http_allowed_domains = fields.Char(
+        string="Allowed Domains",
+        help="Optional comma-separated domain allowlist (e.g. api.github.com, hooks.slack.com).",
+    )
+    http_allow_private_network = fields.Boolean(
+        string="Allow Private / Localhost IPs",
+        default=False,
+        help="SSRF guard: disabled by default so agents cannot probe localhost or internal cloud metadata IPs.",
+    )
+    encrypted_http_token = fields.Char(string="Encrypted Bearer Token", copy=False, groups='base.group_system')
+    http_token_input = fields.Char(
+        string="Bearer Token",
+        compute='_compute_http_token_input',
+        inverse='_inverse_http_token_input',
+        help="Write-only API token stored Fernet-encrypted.",
+    )
+
+    # Sandboxed CLI fields
+    cli_binary = fields.Char(
+        string="CLI Binary",
+        help="Bare executable name allowed by system parameter ansis_ai.cli_allowed_binaries (e.g. git, jq, python3).",
+    )
+    cli_args_template = fields.Text(
+        string="Args Template (JSON List)",
+        default='[]',
+        help='JSON array of argument strings with optional {param} placeholders, e.g. ["status", "--short"]. Never executed via shell.',
+    )
+    cli_working_dir = fields.Char(string="Working Directory")
+    cli_timeout = fields.Integer(string="CLI Timeout (s)", default=30)
+
+    # MCP Tool fields
+    mcp_server_id = fields.Many2one(
+        'ai.mcp.server',
+        string="MCP Server",
+        ondelete='cascade',
+        index=True,
+    )
+    mcp_tool_name = fields.Char(string="Remote MCP Tool Name")
 
     model_id = fields.Many2one(
         'ir.model',
@@ -113,6 +182,21 @@ class AISkill(models.Model):
         ('code_unique', 'unique(code)', 'The skill code (tool name) must be unique!'),
     ]
 
+    def _compute_http_token_input(self):
+        for rec in self:
+            rec.http_token_input = ''
+
+    def _inverse_http_token_input(self):
+        for rec in self:
+            raw = (rec.http_token_input or '').strip()
+            if raw:
+                rec.sudo().write({'encrypted_http_token': crypto_utils.encrypt_secret(self.env, raw)})
+
+    @api.onchange('skill_type')
+    def _onchange_skill_type_approval(self):
+        if self.skill_type in ('cli_command', 'mcp_tool'):
+            self.approval_required = True
+
     def to_openai_tool(self):
         """
         Export skill definition as standard OpenAI tool / function calling schema.
@@ -146,20 +230,36 @@ class AISkill(models.Model):
         if not self.active:
             return {"success": False, "error": f"Skill '{self.code}' is inactive."}
 
-        # Check Human-in-the-loop Approval Requirement
-        if self.approval_required and not self.env.context.get('bypass_approval'):
+        # Check Human-in-the-loop Approval Requirement (unless bypassed or granted for session)
+        has_session_grant = False
+        if session and human_user and self.approval_required:
+            has_session_grant = bool(self.env['ai.session.skill.grant'].sudo().search_count([
+                ('session_id', '=', session.id),
+                ('skill_id', '=', self.id),
+                ('user_id', '=', human_user.id),
+            ]))
+
+        if self.approval_required and not self.env.context.get('bypass_approval') and not has_session_grant:
+            tool_call_id = self.env.context.get('current_tool_call_id') or False
+            reason_val = (
+                arguments.get('reason')
+                if isinstance(arguments, dict) and arguments.get('reason')
+                else f"Execution of high-impact skill '{self.name}'."
+            )
             approval_req = self.env['ai.agent.approval'].create({
                 'session_id': session.id if session else False,
                 'agent_id': agent_user.id if agent_user else self.env.uid,
                 'user_id': human_user.id if human_user else self.env.uid,
                 'skill_id': self.id,
-                'arguments_json': json.dumps(arguments) if isinstance(arguments, dict) else str(arguments),
-                'reason': arguments.get('reason') or f"Execution of high-impact skill '{self.name}'.",
+                'request_type': 'approval',
+                'tool_call_id': tool_call_id,
+                'arguments_json': json.dumps(arguments, default=str) if isinstance(arguments, dict) else str(arguments),
+                'reason': reason_val,
                 'status': 'pending',
             })
             if session and session.channel_id:
                 session.channel_id.message_post(
-                    body=f"⚠️ **Action Requires Approval**: AI Agent requested to execute `{self.name}` with parameters `{json.dumps(arguments)}`. Please review in Action Approvals.",
+                    body=f"⚠️ **Action Requires Approval**: AI Agent requested to execute `{self.name}` with parameters `{json.dumps(arguments, default=str)}`. Please review in Action Approvals.",
                     message_type='comment',
                     subtype_xmlid='mail.mt_comment',
                     author_id=agent_user.partner_id.id if agent_user else False,
@@ -202,9 +302,17 @@ class AISkill(models.Model):
                 res = self._execute_composite(env, arguments)
             elif self.skill_type == 'safe_eval':
                 res = self._execute_safe_eval(env, arguments, human_user, agent_user, session)
+            elif self.skill_type == 'http_api':
+                res = self._execute_http_api(arguments)
+            elif self.skill_type == 'cli_command':
+                res = self._execute_cli_command(arguments)
+            elif self.skill_type == 'mcp_tool':
+                res = self._execute_mcp_tool(arguments)
             else:
                 return {"success": False, "error": f"Unsupported skill type '{self.skill_type}'."}
 
+            if isinstance(res, dict) and (res.get('success') is False or ('error' in res and not res.get('success'))):
+                return {"success": False, "error": res.get('error') or "Skill returned an error.", "result": res}
             return {"success": True, "result": res}
         except AccessError as e:
             _logger.warning("Access error during skill %s execution: %s", self.code, e)
@@ -274,11 +382,146 @@ class AISkill(models.Model):
             'agent': agent_user,
             'session': session,
             'args': arguments,
-            'json': json,
+            'json': safe_eval_mod.json,
             'result': None,
         }
         safe_eval(self.code_snippet, eval_context, mode='exec', nocopy=True)
         return eval_context.get('result')
+
+    def _validate_http_target(self, url):
+        parsed = urlparse(url)
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+            raise UserError(_("HTTP API skill requires a valid http/https URL."))
+
+        host = parsed.hostname.lower()
+        if self.http_allowed_domains:
+            allowed = [d.strip().lower() for d in self.http_allowed_domains.split(',') if d.strip()]
+            if allowed and not any(host == d or host.endswith('.' + d) for d in allowed):
+                raise UserError(_("Target host '%s' is not in this skill's allowed domains list.") % host)
+
+        if not self.http_allow_private_network:
+            if host in ('localhost', 'localhost.localdomain') or host.endswith('.local'):
+                raise UserError(_("SSRF protection blocked private host '%s'.") % host)
+            try:
+                addr_infos = socket.getaddrinfo(host, None)
+            except socket.gaierror:
+                # Let HTTP client raise clean DNS error unless IP literal
+                addr_infos = []
+            for info in addr_infos:
+                ip_str = info[4][0]
+                try:
+                    ip_obj = ipaddress.ip_address(ip_str)
+                    if (
+                        ip_obj.is_private
+                        or ip_obj.is_loopback
+                        or ip_obj.is_link_local
+                        or ip_obj.is_multicast
+                        or ip_obj.is_reserved
+                    ):
+                        raise UserError(_("SSRF protection blocked non-public IP (%s) for host '%s'.") % (ip_str, host))
+                except ValueError:
+                    continue
+
+    def _execute_http_api(self, arguments):
+        if not self.http_url_template:
+            raise UserError(_("HTTP URL template is required."))
+
+        safe_url_args = {k: quote_plus(str(v)) for k, v in arguments.items()}
+        try:
+            url = self.http_url_template.format(**safe_url_args)
+        except KeyError as exc:
+            raise UserError(_("Missing URL parameter %s.") % exc)
+
+        self._validate_http_target(url)
+
+        headers = {'Accept': 'application/json'}
+        if self.http_headers_json:
+            try:
+                extra = json.loads(self.http_headers_json)
+                if isinstance(extra, dict):
+                    headers.update(extra)
+            except Exception:
+                pass
+        if self.sudo().encrypted_http_token:
+            tok = crypto_utils.decrypt_secret(self.env, self.sudo().encrypted_http_token)
+            if tok:
+                headers['Authorization'] = f"Bearer {tok}"
+
+        method = (self.http_method or 'GET').upper()
+        req_kwargs = {'headers': headers, 'timeout': min(self.http_timeout or 30, 120)}
+        if method in ('POST', 'PUT', 'PATCH'):
+            if self.http_body_template and self.http_body_template.strip():
+                try:
+                    body_str = self.http_body_template.format(**arguments)
+                    req_kwargs['data'] = body_str.encode('utf-8')
+                    headers.setdefault('Content-Type', 'application/json')
+                except KeyError as exc:
+                    raise UserError(_("Missing body parameter %s.") % exc)
+            else:
+                req_kwargs['json'] = arguments
+
+        resp = requests.request(method, url, **req_kwargs)
+        text_preview = resp.text[:16384]
+        try:
+            body_out = resp.json()
+        except Exception:
+            body_out = text_preview
+        return {
+            'success': 200 <= resp.status_code < 400,
+            'status_code': resp.status_code,
+            'response': body_out,
+        }
+
+    def _execute_cli_command(self, arguments):
+        binary = (self.cli_binary or '').strip()
+        if not binary or not re.match(r'^[a-zA-Z0-9._-]+$', binary):
+            raise UserError(_("CLI binary must be a bare executable name (no paths or shell characters)."))
+
+        allowed_raw = self.env['ir.config_parameter'].sudo().get_param(
+            'ansis_ai.cli_allowed_binaries',
+            'git,jq,python3,curl,ls,cat,rg',
+        )
+        allowed_bins = {b.strip() for b in (allowed_raw or '').split(',') if b.strip()}
+        if binary not in allowed_bins:
+            raise UserError(_("CLI binary '%s' is not in ansis_ai.cli_allowed_binaries (%s).") % (
+                binary, ', '.join(sorted(allowed_bins)),
+            ))
+
+        try:
+            template_args = json.loads(self.cli_args_template or '[]')
+        except Exception as exc:
+            raise UserError(_("Invalid JSON in CLI Args Template: %s") % exc)
+        if not isinstance(template_args, list):
+            raise UserError(_("CLI Args Template must be a JSON list of strings."))
+
+        argv = [binary]
+        for item in template_args:
+            try:
+                argv.append(str(item).format(**arguments))
+            except KeyError as exc:
+                raise UserError(_("Missing CLI argument parameter %s.") % exc)
+
+        timeout = min(max(int(self.cli_timeout or 30), 1), 120)
+        cwd = (self.cli_working_dir or '').strip() or None
+        proc = subprocess.run(
+            argv,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=cwd,
+        )
+        return {
+            'success': proc.returncode == 0,
+            'returncode': proc.returncode,
+            'stdout': (proc.stdout or '')[:16384],
+            'stderr': (proc.stderr or '')[:8192],
+        }
+
+    def _execute_mcp_tool(self, arguments):
+        if not self.mcp_server_id or not self.mcp_tool_name:
+            raise UserError(_("MCP server and remote tool name are required."))
+        return self.mcp_server_id.call_tool(self.mcp_tool_name, arguments)
 
 
 class AISkillAction(models.Model):

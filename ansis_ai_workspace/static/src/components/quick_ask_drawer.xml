@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.QuickAskDrawer">
+        <div t-if="state.drawerOpen" class="o-ai-quick-drawer" role="dialog" aria-label="AI Quick Ask">
+            <div class="p-2 px-3 border-bottom d-flex align-items-center justify-content-between bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa fa-magic text-primary"/>
+                    <span class="fw-bold">AI Quick Ask</span>
+                    <span t-if="state.pendingApprovals.length"
+                          class="badge rounded-pill text-bg-warning"
+                          t-esc="`${state.pendingApprovals.length} Needs You`"/>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            t-on-click="openFull"
+                            title="Open Full Workspace">
+                        <i class="fa fa-expand me-1"/>Workspace
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-light border-0"
+                            t-on-click="closeDrawer"
+                            title="Close (Alt+Shift+A)">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transcript Area -->
+            <div class="o-ai-transcript flex-grow-1 overflow-auto p-3 d-flex flex-column gap-3" t-ref="drawerTranscript">
+                <div t-if="!state.byok.ready" class="alert alert-warning small py-2">
+                    Configure your Gemini API key in <strong>Workspace → Settings</strong> before chatting.
+                </div>
+
+                <div t-if="!state.messages.length and !state.streaming" class="text-center text-muted my-auto py-4 small">
+                    <div class="fw-semibold mb-1">Ask about your current Odoo screen</div>
+                    <div t-if="state.viewingRecord">
+                        Attached: <strong t-esc="state.viewingRecord.display_name"/>
+                    </div>
+                </div>
+
+                <t t-foreach="state.messages" t-as="msg" t-key="msg.id">
+                    <MessageBubble message="msg"/>
+                </t>
+
+                <div t-if="state.streaming" class="o-ai-msg-row role-assistant">
+                    <div class="o-ai-bubble">
+                        <t t-if="state.streamBuffer.text">
+                            <div t-out="streamingHtml"/>
+                        </t>
+                        <span t-else="" class="text-muted small">
+                            <i class="fa fa-circle-o-notch fa-spin me-1"/>Thinking...
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <Composer compact="true"/>
+        </div>
+    </t>
+</templates>

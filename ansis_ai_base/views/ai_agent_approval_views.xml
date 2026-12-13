@@ -49,11 +49,13 @@
 
                     <group>
                         <group>
+                            <field name="request_type"/>
                             <field name="agent_id" readonly="1"/>
                             <field name="user_id" readonly="1"/>
                             <field name="session_id" readonly="1"/>
                         </group>
                         <group>
+                            <field name="decision_scope" readonly="1"/>
                             <field name="approver_id" readonly="1"/>
                             <field name="create_date" string="Requested" readonly="1"/>
                         </group>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Gemini 4 Hydrogen Provider Template (active=True; relies on user BYOK or company fallback key) -->
+        <record id="llm_provider_gemini_default" model="llm.provider">
+            <field name="name">Google Gemini (Interactions API)</field>
+            <field name="sequence">5</field>
+            <field name="provider_type">gemini</field>
+            <field name="api_base">https://generativelanguage.googleapis.com</field>
+            <field name="chat_model">gemini-4-hydrogen</field>
+            <field name="embedding_model">gemini-embedding-2</field>
+            <field name="embedding_dimension">1536</field>
+            <field name="temperature">0.7</field>
+            <field name="max_tokens">8192</field>
+            <field name="gemini_store_interactions" eval="False"/>
+            <field name="gemini_enable_search" eval="False"/>
+            <field name="gemini_thinking_level">medium</field>
+            <field name="allow_company_fallback" eval="True"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

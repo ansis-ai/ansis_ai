@@ -30,5 +30,20 @@
             <field name="timeout">60</field>
             <field name="active">False</field>
         </record>
+
+        <!-- Ollama Cloud API (OpenAI-Compatible) -->
+        <record id="provider_ollama_cloud" model="llm.provider">
+            <field name="name">Ollama Cloud API</field>
+            <field name="sequence">15</field>
+            <field name="provider_type">ollama</field>
+            <field name="api_base">https://ollama.com/v1</field>
+            <field name="chat_model">gemma4:31b</field>
+            <field name="embedding_model">nomic-embed-text</field>
+            <field name="embedding_dimension">1536</field>
+            <field name="temperature">0.7</field>
+            <field name="max_tokens">4096</field>
+            <field name="timeout">90</field>
+            <field name="active">False</field>
+        </record>
     </data>
 </odoo>

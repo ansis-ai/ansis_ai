@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Gemini 4 Pricing -->
+        <record id="price_gemini_4_hydrogen" model="llm.model.price">
+            <field name="name">Gemini 4 Hydrogen</field>
+            <field name="provider_type">gemini</field>
+            <field name="model_name">gemini-4-hydrogen</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">0.30</field>
+            <field name="cached_input_cost_per_1m">0.075</field>
+            <field name="output_cost_per_1m">2.50</field>
+        </record>
+        <record id="price_gemini_4_neon" model="llm.model.price">
+            <field name="name">Gemini 4 Neon</field>
+            <field name="provider_type">gemini</field>
+            <field name="model_name">gemini-4-neon</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">1.25</field>
+            <field name="cached_input_cost_per_1m">0.31</field>
+            <field name="output_cost_per_1m">10.00</field>
+        </record>
+        <record id="price_gemini_4_carbon" model="llm.model.price">
+            <field name="name">Gemini 4 Carbon</field>
+            <field name="provider_type">gemini</field>
+            <field name="model_name">gemini-4-carbon</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">2.50</field>
+            <field name="cached_input_cost_per_1m">0.625</field>
+            <field name="output_cost_per_1m">15.00</field>
+        </record>
+        <record id="price_gemini_35_flash_lite" model="llm.model.price">
+            <field name="name">Gemini 3.5 Flash-Lite</field>
+            <field name="provider_type">gemini</field>
+            <field name="model_name">gemini-3.5-flash-lite</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">0.10</field>
+            <field name="cached_input_cost_per_1m">0.025</field>
+            <field name="output_cost_per_1m">0.40</field>
+        </record>
+
+        <!-- Ollama Cloud Subscription Default -->
+        <record id="price_ollama_gemma4_31b" model="llm.model.price">
+            <field name="name">Ollama Cloud — Gemma 4 31B</field>
+            <field name="provider_type">ollama</field>
+            <field name="model_name">gemma4:31b</field>
+            <field name="billing_mode">subscription</field>
+        </record>
+
+        <!-- OpenAI & Anthropic Baseline -->
+        <record id="price_openai_gpt4o_mini" model="llm.model.price">
+            <field name="name">OpenAI GPT-4o mini</field>
+            <field name="provider_type">openai</field>
+            <field name="model_name">gpt-4o-mini</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">0.15</field>
+            <field name="output_cost_per_1m">0.60</field>
+        </record>
+        <record id="price_anthropic_claude_sonnet" model="llm.model.price">
+            <field name="name">Anthropic Claude Sonnet 4</field>
+            <field name="provider_type">anthropic</field>
+            <field name="model_name">claude-sonnet-4-20250514</field>
+            <field name="billing_mode">per_token</field>
+            <field name="input_cost_per_1m">3.00</field>
+            <field name="output_cost_per_1m">15.00</field>
+        </record>
+    </data>
+</odoo>

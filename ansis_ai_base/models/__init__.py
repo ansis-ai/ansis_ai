@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
+from . import crypto_utils
+from . import llm_model_price
 from . import llm_provider
+from . import ai_user_api_key
+from . import ai_mcp_server
 from . import ai_skill
 from . import ai_agent_role
 from . import ai_user_profile
@@ -10,7 +14,10 @@ from . import ai_agent_approval
 from . import ai_agent_cron
 from . import ai_agent_session
 from . import ai_agent_message
+from . import ai_usage_log
 from . import ai_agent_run
 from . import res_users
 from . import ai_agent_processor
+from . import ai_session_skill_grant
+from . import ai_workspace_adapter
 from . import res_config_settings

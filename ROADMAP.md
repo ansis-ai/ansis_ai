@@ -9,9 +9,21 @@ This roadmap tracks delivered capabilities (`18.0.1.0.0`) and planned evolution 
 | Horizon | Target Scope | Status |
 | :--- | :--- | :--- |
 | **v18.0.1.0.0** | 4-addon Hermes Virtual User suite (`base`, `knowledge` pgvector RAG, `discuss` `@mentions`, `rest` FastAPI SSE) + Zensical Option A docs | **DONE** |
-| **v18.0.2.0.0** | Automated `TransactionCase` suite + mock LLM provider harness, MCP bridge endpoint, attachment OCR/PDF ingestion for RAG | Planned |
-| **v18.0.3.0.0** | Multi-agent swarm orchestration, per-role token & cost budgets, audit analytics dashboard | Planned |
+| **v18.0.2.0.0 (Phase 1)** | `ansis_ai_gemini` (`google-genai` Interactions API, BYOK Fernet vault, multimodal, Google Search grounding, `gemini-embedding-2`, usage logs) + `ansis_ai_workspace` (3-pane Conduit OWL 2 workspace, SSE streaming, Systray Quick-Ask Drawer w/ `Viewing` chip, inline Needs You approvals, `ai.workspace.adapter` boundary) + automated `TransactionCase`/`HttpCase` suite | **DONE (Stage 1 Verified)** |
+| **v18.0.2.1.0 (Phase 1.5)** | Multi-provider BYOK & pricing (`ai.user.api.key`, `llm.model.price`, `ai.usage.log` shared in `ansis_ai_base`), Ollama Cloud (`/v1/chat/completions` SSE + `stream_options.include_usage`), per-message/task/record cost tracking & bubble pills, `SOUL.md` + `AGENTS.md` prompt stack, `pgvector` 1536-dim HNSW semantic memory (`ai_agent_memory_embedding`), SSRF-guarded `http_api` / `shell=False` `cli_command` / remote `ai.mcp.server` (`tools/list`, `tools/call`), and `ansis_ai_base` tests | **DONE (Stage 1 Verified)** |
+| **v18.0.2.2.0 (Phase 1.6)** | Optional pluggable Google ADK runtime (`ansis_ai_adk`: `google-adk` + `LiteLlm` multi-model routing for Gemini BYOK / Ollama Cloud / local Ollama / OpenAI / Anthropic, `SequentialAgent` / `ParallelAgent` / `LoopAgent` multi-agent pipelines, `OdooSessionService`, `OdooPgVectorMemoryService`, `before_tool_callback` Needs You gate, `after_model_callback` `ai.usage.log` telemetry, and `ansis_ai_adk` tests) | **DONE (Stage 1 Verified)** |
+| **v18.0.2.3.0 (Phase 2)** | Needs You hub, `ai.agent.todo` Kanban board (+ optional `project.task` promotion), `ai.agent.cron` UI, Right-Panel Inspector (`SOUL.md`/`USER.md`/memory/RAG/quotas) | Planned |
+| **v18.0.3.0.0 (Phase 3)** | Pulse briefings (`ai.pulse.card`), Artifacts drawer, sandboxed Live Pages (`ai.live.page`), Multi-Bot Group Rooms (`ai.agent.room`) | Planned |
+| **v18.0.4.0.0 (Phase 4)** | Gemini Live Voice mode (ephemeral tokens), advanced MCP OAuth/SSE streaming, and optional external `hermes serve` host adapter (`ansis_ai_hermes_conduit`) | Planned |
 | **v20.0.1.0.0** | Forward-port to `20.0` integrating with Odoo 20 native MCP & `mail_tracking` | Planned |
+
+---
+
+## Delivered in v18.0.2.0.0 & v18.0.2.1.0 (Phases 1 & 1.5 — Stage 1 Verified)
+
+- **`ansis_ai_gemini`:** Official `google-genai >= 3.8.0` `v1` Interactions API (`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon`, `gemini-3.5-flash-lite`, `gemini-embedding-2` w/ `output_dimensionality=1536`), configurable `gemini_store_interactions` (default `False`), Google Search grounding citations, streaming `step.delta` thoughts + text, multimodal `ir.attachment` bridge.
+- **`ansis_ai_workspace`:** Conduit-style 3-pane OWL 2 Workspace (`ansis_ai_workspace.app`), global Systray Quick-Ask Drawer (`Alt+Shift+A`) with active-record `Viewing` chip, cursor-safe hybrid SSE + `bus.bus`, inline Needs You cards (`Allow once` / `Allow for this chat` / `Deny`), per-message cost/token pills, 4-provider BYOK tabs, and `SOUL.md`/`AGENTS.md` + Tools inspector.
+- **`ansis_ai_base` Extensions:** Shared Fernet BYOK (`ai.user.api.key`), `llm.model.price` (`per_token`, `subscription`, `free_local`), full-attribution `ai.usage.log` (message, session, todo, record), Ollama Cloud (`/v1/chat/completions` SSE w/ `stream_options.include_usage`), `AGENTS.md` prompt layer, `pgvector` 1536-dim HNSW semantic memory (`ai_agent_memory_embedding`), SSRF-guarded `http_api`, `shell=False` allowlisted `cli_command`, remote `ai.mcp.server` (`tools/list`, `tools/call`), Starter Tiered ERP Skill Pack, and `ai.workspace.adapter` boundary.
 
 ---
 

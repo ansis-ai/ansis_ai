@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.ContextPanel">
+        <aside class="o-ai-context-panel">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="fw-bold small text-uppercase text-muted">Context</span>
+                <button type="button"
+                        class="btn btn-sm p-0 border-0 bg-transparent text-muted"
+                        t-on-click="() => { this.state.contextPanelOpen = false; }">
+                    <i class="fa fa-times"/>
+                </button>
+            </div>
+
+            <!-- Active Odoo Record -->
+            <div class="card border shadow-none">
+                <div class="card-body p-2">
+                    <div class="small fw-semibold mb-1">
+                        <i class="fa fa-database me-1 text-primary"/>Active Odoo Record
+                    </div>
+                    <t t-if="state.viewingRecord">
+                        <div class="fw-semibold small" t-esc="state.viewingRecord.display_name"/>
+                        <div class="text-muted" style="font-size: 11px;" t-esc="state.viewingRecord.model_label"/>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary w-100 mt-2"
+                                t-on-click="openViewingRecord">
+                            Open Record
+                        </button>
+                    </t>
+                    <div t-else="" class="small text-muted">
+                        Open any Odoo record and launch Quick-Ask (Alt+Shift+A) to attach it automatically.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Attachments -->
+            <div class="card border shadow-none">
+                <div class="card-body p-2">
+                    <div class="small fw-semibold mb-2">
+                        <i class="fa fa-paperclip me-1 text-primary"/>
+                        Session Files (<t t-esc="sessionAttachments.length"/>)
+                    </div>
+                    <t t-if="sessionAttachments.length">
+                        <div class="d-flex flex-column gap-1">
+                            <t t-foreach="sessionAttachments" t-as="att" t-key="att.id">
+                                <a t-att-href="att.url"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="small text-truncate text-decoration-none">
+                                    <i class="fa fa-file-o me-1"/>
+                                    <span t-esc="att.name"/>
+                                </a>
+                            </t>
+                        </div>
+                    </t>
+                    <div t-else="" class="small text-muted">No files attached in this chat.</div>
+                </div>
+            </div>
+
+            <!-- Session Stats -->
+            <div t-if="activeSess" class="card border shadow-none">
+                <div class="card-body p-2 small">
+                    <div class="fw-semibold mb-1"><i class="fa fa-info-circle me-1 text-primary"/>Session</div>
+                    <div class="text-muted">Adapter: <strong t-esc="activeSess.adapter_code"/></div>
+                    <div class="text-muted">Messages: <strong t-esc="state.messages.length"/></div>
+                    <div class="text-muted">Total Tokens: <strong t-esc="totalTokens.toLocaleString()"/></div>
+                    <div class="text-muted">Est. Cost: <strong t-esc="formattedCostUsd"/></div>
+                </div>
+            </div>
+
+            <!-- Bot SOUL.md / AGENTS.md & Skills Inspector -->
+            <div t-if="activeSess" class="card border shadow-none">
+                <div class="card-body p-2 small">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="fw-semibold">
+                            <i class="fa fa-id-card-o me-1 text-primary"/>Persona &amp; Tools
+                        </span>
+                        <button type="button"
+                                class="btn btn-sm btn-link p-0 text-decoration-none"
+                                t-on-click="togglePersona">
+                            <t t-if="local.personaOpen">Hide</t>
+                            <t t-else="">Inspect</t>
+                        </button>
+                    </div>
+                    <div t-if="local.personaOpen" class="mt-2">
+                        <div t-if="local.personaLoading" class="text-muted small">Loading...</div>
+                        <t t-else="">
+                            <div t-if="local.identity" class="bg-light rounded px-2 py-1 mb-2" style="font-size: 11px;">
+                                <strong t-esc="local.identity.name"/>
+                                <span t-if="local.identity.role" class="text-muted" t-esc="` · ${local.identity.role}`"/>
+                                <span t-if="local.identity.company" class="text-muted" t-esc="` · ${local.identity.company}`"/>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-muted fw-semibold">SOUL.md</span>
+                                <button t-if="local.canEdit and !local.editing"
+                                        type="button"
+                                        class="btn btn-sm btn-outline-secondary py-0 px-1"
+                                        style="font-size: 11px;"
+                                        t-on-click="() => { this.local.editing = true; }">
+                                    Edit
+                                </button>
+                            </div>
+                            <t t-if="local.editing">
+                                <textarea class="form-control form-control-sm mb-2 font-monospace"
+                                          rows="4"
+                                          style="font-size: 11px;"
+                                          t-model="local.soulMd"/>
+                                <div class="text-muted fw-semibold mb-1">AGENTS.md</div>
+                                <textarea class="form-control form-control-sm mb-2 font-monospace"
+                                          rows="4"
+                                          style="font-size: 11px;"
+                                          t-model="local.agentsMd"/>
+                                <div class="text-muted fw-semibold mb-1">REFERENCE.md (On-Demand)</div>
+                                <textarea class="form-control form-control-sm mb-2 font-monospace"
+                                          rows="4"
+                                          style="font-size: 11px;"
+                                          placeholder="Optional long catalog (not injected every turn; fetched via odoo_read_agent_reference)..."
+                                          t-model="local.referenceMd"/>
+                                <div class="d-flex gap-1 mb-2">
+                                    <button type="button"
+                                            class="btn btn-sm btn-primary py-0 px-2"
+                                            t-on-click="savePersona">Save</button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                            t-on-click="() => { this.local.editing = false; }">Cancel</button>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <pre class="bg-light p-2 rounded mb-2 text-wrap"
+                                     style="font-size: 11px; max-height: 110px; overflow: auto;"
+                                     t-esc="local.soulMd || '(using role default)'"/>
+                                <div class="text-muted fw-semibold mb-1">AGENTS.md</div>
+                                <pre class="bg-light p-2 rounded mb-2 text-wrap"
+                                     style="font-size: 11px; max-height: 110px; overflow: auto;"
+                                     t-esc="local.agentsMd || '(using role default)'"/>
+                                <div class="text-muted fw-semibold mb-1">REFERENCE.md (On-Demand)</div>
+                                <pre class="bg-light p-2 rounded mb-2 text-wrap"
+                                     style="font-size: 11px; max-height: 90px; overflow: auto;"
+                                     t-esc="local.referenceMd || '(none — read via odoo_read_agent_reference when configured)'"/>
+                            </t>
+                            <div class="text-muted fw-semibold mb-1">
+                                Enabled Tools (<t t-esc="local.skills.length"/>)
+                            </div>
+                            <div class="d-flex flex-column gap-1" style="max-height: 130px; overflow: auto;">
+                                <t t-foreach="local.skills" t-as="sk" t-key="sk.id">
+                                    <div class="d-flex align-items-center justify-content-between bg-light rounded px-2 py-1">
+                                        <span class="text-truncate me-1" t-att-title="sk.description">
+                                            <code style="font-size: 11px;" t-esc="sk.code"/>
+                                        </span>
+                                        <span class="badge text-bg-secondary" style="font-size: 10px;" t-esc="sk.skill_type"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </t>
+</templates>

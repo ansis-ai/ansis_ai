@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.ByokSettings">
+        <div class="p-4 overflow-auto flex-grow-1" style="max-width: 720px;">
+            <h4 class="fw-bold mb-1">Personal API Keys (Multi-Provider BYOK)</h4>
+            <p class="text-muted small mb-3">
+                Your API keys are encrypted with Fernet at rest, isolated strictly to your Odoo user account,
+                and never returned to the browser.
+            </p>
+
+            <!-- Provider Selector Pills -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <t t-foreach="providers" t-as="p" t-key="p.id">
+                    <button type="button"
+                            t-attf-class="btn btn-sm #{local.providerType === p.id ? 'btn-primary' : 'btn-outline-secondary'}"
+                            t-on-click="() => this.selectProvider(p.id)">
+                        <span t-esc="p.label"/>
+                        <t t-set="pState" t-value="(state.byok.providers and state.byok.providers[p.id]) or {}"/>
+                        <i t-if="pState.has_user_key" class="fa fa-key ms-1 text-warning"/>
+                    </button>
+                </t>
+            </div>
+
+            <div class="card border shadow-none mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="fw-semibold" t-esc="`${selectedMeta.label} Key Status`"/>
+                            <div class="small text-muted">
+                                <t t-if="activeByok.has_user_key">
+                                    Saved: <code t-esc="activeByok.key_masked"/>
+                                    <span t-attf-class="badge ms-2 #{activeByok.last_test_status === 'ok' ? 'text-bg-success' : activeByok.last_test_status === 'error' ? 'text-bg-danger' : 'text-bg-secondary'}"
+                                          t-esc="activeByok.last_test_status"/>
+                                </t>
+                                <t t-else="">No personal key saved for <span t-esc="selectedMeta.label"/>.</t>
+                            </div>
+                        </div>
+                        <div t-if="activeByok.has_company_fallback" class="badge text-bg-info">
+                            Company fallback enabled
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" t-esc="`Paste New ${selectedMeta.label} Key`"/>
+                        <div class="text-muted mb-1" style="font-size: 11px;" t-esc="selectedMeta.hint"/>
+                        <input type="password"
+                               class="form-control"
+                               t-att-placeholder="selectedMeta.placeholder"
+                               t-model="local.apiKey"/>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button"
+                                class="btn btn-primary btn-sm"
+                                t-att-disabled="local.busy or !local.apiKey.trim()"
+                                t-on-click="onSave">
+                            <i class="fa fa-save me-1"/>Save Key
+                        </button>
+                        <button t-if="activeByok.has_user_key"
+                                type="button"
+                                class="btn btn-outline-primary btn-sm"
+                                t-att-disabled="local.busy"
+                                t-on-click="onTest">
+                            <i class="fa fa-plug me-1"/>Test Connection
+                        </button>
+                        <button t-if="activeByok.has_user_key"
+                                type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                t-att-disabled="local.busy"
+                                t-on-click="onClear">
+                            <i class="fa fa-trash me-1"/>Remove Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border shadow-none mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1">My User Context (USER.md)</h5>
+                    <p class="text-muted small mb-3">
+                        Describe your role, preferred currency/formats, timezone conventions, and response style.
+                        Automatically injected into every AI assistant turn for you.
+                    </p>
+                    <div class="mb-2" style="max-width: 260px;">
+                        <label class="form-label small fw-semibold">Preferred Language</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               t-model="local.preferredLanguage"
+                               placeholder="English"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">USER.md (Markdown)</label>
+                        <textarea class="form-control font-monospace"
+                                  rows="6"
+                                  style="font-size: 12px;"
+                                  t-model="local.userMarkdown"
+                                  placeholder="# User Profile&#10;- Role: Finance Director&#10;- Preferred Currency: SGD"/>
+                    </div>
+                    <button type="button"
+                            class="btn btn-primary btn-sm"
+                            t-att-disabled="local.profileBusy"
+                            t-on-click="onSaveProfile">
+                        <i class="fa fa-save me-1"/>Save USER.md
+                    </button>
+                </div>
+            </div>
+
+            <div class="card border shadow-none">
+                <div class="card-body small text-muted">
+                    <div class="fw-semibold text-body mb-1">Gemini Models Available</div>
+                    <ul class="mb-0">
+                        <t t-foreach="state.models" t-as="m" t-key="m.id">
+                            <li>
+                                <code t-esc="m.id"/> — <strong t-esc="m.name"/> (<span t-esc="m.tier"/>, <span t-esc="m.context"/> context)
+                            </li>
+                        </t>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

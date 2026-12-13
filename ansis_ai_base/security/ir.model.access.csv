@@ -41,3 +41,16 @@ access_ai_agent_approval_agent,ai.agent.approval.agent,model_ai_agent_approval,g
 access_ai_agent_cron_user,ai.agent.cron.user,model_ai_agent_cron,group_ai_agent_user,1,1,1,1
 access_ai_agent_cron_manager,ai.agent.cron.manager,model_ai_agent_cron,group_ai_agent_manager,1,1,1,1
 access_ai_agent_cron_agent,ai.agent.cron.agent,model_ai_agent_cron,group_ai_agent,1,1,1,0
+access_ai_session_skill_grant_user,ai.session.skill.grant.user,model_ai_session_skill_grant,group_ai_agent_user,1,1,1,1
+access_ai_session_skill_grant_manager,ai.session.skill.grant.manager,model_ai_session_skill_grant,group_ai_agent_manager,1,1,1,1
+access_ai_session_skill_grant_agent,ai.session.skill.grant.agent,model_ai_session_skill_grant,group_ai_agent,1,0,0,0
+access_ai_user_api_key_user,ai.user.api.key.user,model_ai_user_api_key,group_ai_agent_user,1,1,1,1
+access_ai_user_api_key_manager,ai.user.api.key.manager,model_ai_user_api_key,group_ai_agent_manager,1,1,1,1
+access_llm_model_price_user,llm.model.price.user,model_llm_model_price,group_ai_agent_user,1,0,0,0
+access_llm_model_price_manager,llm.model.price.manager,model_llm_model_price,group_ai_agent_manager,1,1,1,1
+access_ai_usage_log_user,ai.usage.log.user,model_ai_usage_log,group_ai_agent_user,1,0,0,0
+access_ai_usage_log_manager,ai.usage.log.manager,model_ai_usage_log,group_ai_agent_manager,1,1,1,1
+access_ai_usage_log_agent,ai.usage.log.agent,model_ai_usage_log,group_ai_agent,1,0,1,0
+access_ai_mcp_server_user,ai.mcp.server.user,model_ai_mcp_server,group_ai_agent_user,1,0,0,0
+access_ai_mcp_server_manager,ai.mcp.server.manager,model_ai_mcp_server,group_ai_agent_manager,1,1,1,1
+access_ai_mcp_server_agent,ai.mcp.server.agent,model_ai_mcp_server,group_ai_agent,1,0,0,0

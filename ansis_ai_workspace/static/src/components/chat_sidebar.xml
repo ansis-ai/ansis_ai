@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.ChatSidebar">
+        <aside class="o-ai-sidebar">
+            <div class="o-ai-sidebar-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="fw-bold fs-6">
+                        <t t-if="state.activeRailTab === 'bots'">AI Bots</t>
+                        <t t-else="">Chats</t>
+                    </span>
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            t-on-click="() => this.onNewChat()">
+                        <i class="fa fa-plus me-1"/>New
+                    </button>
+                </div>
+
+                <t t-if="state.activeRailTab !== 'bots'">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-transparent"><i class="fa fa-search"/></span>
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Search chats..."
+                               t-att-value="state.searchQuery"
+                               t-on-input="onSearchInput"/>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between small text-muted">
+                        <label class="form-check-label d-flex align-items-center gap-1 cursor-pointer">
+                            <input type="checkbox"
+                                   class="form-check-input m-0"
+                                   t-att-checked="state.includeArchived"
+                                   t-on-change="onToggleArchived"/>
+                            <span>Show archived</span>
+                        </label>
+                        <span t-esc="`${state.sessions.length} chats`"/>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Bots Tab -->
+            <div t-if="state.activeRailTab === 'bots'" class="o-ai-sidebar-list">
+                <t t-foreach="state.bots" t-as="bot" t-key="bot.id">
+                    <div class="o-ai-chat-item d-flex align-items-start gap-2"
+                         t-on-click="() => this.onStartWithBot(bot.id)">
+                        <img t-if="bot.avatar_url"
+                             t-att-src="bot.avatar_url"
+                             class="rounded-circle"
+                             style="width: 34px; height: 34px; object-fit: cover;"
+                             alt="Bot"/>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold text-truncate" t-esc="bot.name"/>
+                            <div class="small text-muted text-truncate" t-esc="bot.role"/>
+                            <div class="small text-muted" t-esc="`${bot.skill_count} skills · ${bot.default_model || 'default'}`"/>
+                        </div>
+                    </div>
+                </t>
+                <div t-if="!state.bots.length" class="p-3 text-muted small text-center">
+                    No active AI Virtual Agents found.
+                </div>
+            </div>
+
+            <!-- Chats Tab -->
+            <div t-else="" class="o-ai-sidebar-list">
+                <t t-foreach="state.sessions" t-as="sess" t-key="sess.id">
+                    <div t-attf-class="o-ai-chat-item #{state.activeSessionId === sess.id ? 'active' : ''}"
+                         t-on-click="() => this.onSelectSession(sess.id)">
+                        <div class="d-flex align-items-center justify-content-between gap-1">
+                            <div class="fw-semibold text-truncate">
+                                <i t-if="sess.pinned" class="fa fa-thumb-tack text-primary me-1" title="Pinned"/>
+                                <span t-esc="sess.name"/>
+                            </div>
+                            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                <span t-if="sess.pending_approvals > 0"
+                                      class="badge rounded-pill text-bg-warning"
+                                      t-esc="sess.pending_approvals"/>
+                                <button type="button"
+                                        class="btn btn-sm p-0 px-1 text-muted border-0 bg-transparent"
+                                        title="Pin / Unpin"
+                                        t-on-click.stop="() => this.onTogglePin(sess)">
+                                    <i t-attf-class="fa fa-thumb-tack #{sess.pinned ? 'text-primary' : ''}"/>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm p-0 px-1 text-muted border-0 bg-transparent"
+                                        t-att-title="sess.archived ? 'Restore' : 'Archive'"
+                                        t-on-click.stop="() => this.onToggleArchive(sess)">
+                                    <i t-attf-class="fa #{sess.archived ? 'fa-undo' : 'fa-archive'}"/>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="small text-muted text-truncate mt-1" t-esc="sess.preview || sess.agent_name"/>
+                    </div>
+                </t>
+                <div t-if="!state.sessions.length" class="p-3 text-muted small text-center">
+                    No chats yet. Click <strong>New</strong> to start.
+                </div>
+            </div>
+        </aside>
+    </t>
+</templates>

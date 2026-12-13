@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_usage_log_list" model="ir.ui.view">
+        <field name="name">ai.usage.log.list</field>
+        <field name="model">ai.usage.log</field>
+        <field name="arch" type="xml">
+            <list string="AI Usage &amp; Cost Telemetry" create="0" edit="0">
+                <field name="create_date" string="Time"/>
+                <field name="user_id"/>
+                <field name="agent_id"/>
+                <field name="session_id"/>
+                <field name="todo_id"/>
+                <field name="res_model"/>
+                <field name="provider_type" widget="badge"/>
+                <field name="model_name" widget="badge"/>
+                <field name="billing_mode" widget="badge"/>
+                <field name="input_tokens" sum="Total Input"/>
+                <field name="output_tokens" sum="Total Output"/>
+                <field name="thought_tokens" sum="Total Thought"/>
+                <field name="total_tokens" sum="Total Tokens"/>
+                <field name="estimated_cost_usd" sum="Total Cost (USD)"/>
+                <field name="duration_ms"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ai_usage_log_pivot" model="ir.ui.view">
+        <field name="name">ai.usage.log.pivot</field>
+        <field name="model">ai.usage.log</field>
+        <field name="arch" type="xml">
+            <pivot string="AI Usage &amp; Cost Analysis">
+                <field name="model_name" type="row"/>
+                <field name="user_id" type="col"/>
+                <field name="total_tokens" type="measure"/>
+                <field name="estimated_cost_usd" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ai_usage_log_graph" model="ir.ui.view">
+        <field name="name">ai.usage.log.graph</field>
+        <field name="model">ai.usage.log</field>
+        <field name="arch" type="xml">
+            <graph string="AI Usage Cost Over Time" type="bar">
+                <field name="create_date" interval="day"/>
+                <field name="model_name"/>
+                <field name="estimated_cost_usd" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_ai_usage_log" model="ir.actions.act_window">
+        <field name="name">Usage &amp; Cost Telemetry</field>
+        <field name="res_model">ai.usage.log</field>
+        <field name="view_mode">list,pivot,graph</field>
+    </record>
+
+    <menuitem id="menu_ai_usage_log"
+              name="Usage &amp; Cost Logs"
+              parent="menu_ai_operations"
+              action="action_ai_usage_log"
+              sequence="40"/>
+</odoo>

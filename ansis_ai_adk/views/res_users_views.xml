@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_ai_agent_adk" model="ir.ui.view">
+        <field name="name">res.users.form.ai.agent.adk</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="ansis_ai_base.view_users_form_ai_agent"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='agent_provider_id']" position="after">
+                <field name="agent_runtime" invisible="not is_ai_agent"/>
+            </xpath>
+            <xpath expr="//page[@name='ai_agent_settings']//notebook" position="inside">
+                <page string="Google ADK Orchestration"
+                      name="adk_orchestration"
+                      invisible="not is_ai_agent or agent_runtime != 'adk'">
+                    <group>
+                        <group string="Workflow Topology">
+                            <field name="adk_workflow_mode"/>
+                            <field name="adk_max_loop_iterations" invisible="adk_workflow_mode != 'loop'"/>
+                            <field name="adk_enable_memory_tool"/>
+                        </group>
+                    </group>
+                    <group string="Sub-Agents (Multi-Model / Specialist Team)">
+                        <field name="adk_sub_agent_ids" nolabel="1" context="{'default_is_ai_agent': True}">
+                            <list>
+                                <field name="name"/>
+                                <field name="agent_role_id"/>
+                                <field name="agent_provider_id"/>
+                                <field name="agent_runtime"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

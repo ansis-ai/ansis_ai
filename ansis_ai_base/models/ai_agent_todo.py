@@ -23,6 +23,29 @@ class AIAgentTodo(models.Model):
         ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     ], string="Status", default='pending', required=True, index=True)
+    res_model = fields.Char(string="Related Model", index=True)
+    res_id = fields.Integer(string="Related Record ID")
+    priority = fields.Selection([
+        ('0', 'Low'),
+        ('1', 'Normal'),
+        ('2', 'High'),
+        ('3', 'Urgent'),
+    ], string="Priority", default='1')
+    assignee_agent_id = fields.Many2one(
+        'res.users',
+        string="Assigned Agent",
+        domain=[('is_ai_agent', '=', True)],
+    )
+    block_reason = fields.Text(string="Blocked Reason / Question")
+    usage_log_ids = fields.One2many('ai.usage.log', 'todo_id', string="Usage Logs")
+    total_tokens_used = fields.Integer(string="Task Tokens Used", compute='_compute_usage_totals')
+    total_cost_usd = fields.Float(string="Task Cost (USD)", digits=(12, 6), compute='_compute_usage_totals')
+
+    @api.depends('usage_log_ids.total_tokens', 'usage_log_ids.estimated_cost_usd')
+    def _compute_usage_totals(self):
+        for rec in self:
+            rec.total_tokens_used = sum(rec.usage_log_ids.mapped('total_tokens'))
+            rec.total_cost_usd = sum(rec.usage_log_ids.mapped('estimated_cost_usd'))
 
     @api.model
     def sync_session_todos(self, session_id, todos_list, merge=False):

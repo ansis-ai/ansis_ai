@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Read-only: Inspect full summary of a single Odoo record -->
+        <record id="skill_record_summary" model="ai.skill">
+            <field name="name">Read Odoo Record Summary</field>
+            <field name="code">odoo_record_summary</field>
+            <field name="sequence">12</field>
+            <field name="category">system</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="False"/>
+            <field name="description">Inspect a specific Odoo record by model and ID, returning readable scalar and relational display values.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Odoo model technical name (e.g. 'sale.order', 'account.move', 'res.partner')."
+    },
+    "id": {
+      "type": "integer",
+      "description": "Record ID."
+    },
+    "fields": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Optional subset of field names to read."
+    }
+  },
+  "required": ["model", "id"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+rec_id = args.get('id')
+req_fields = args.get('fields') or []
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    rec = env[model_name].browse(int(rec_id)).exists()
+    if not rec:
+        result = {"error": f"Record {rec_id} not found in {model_name}."}
+    else:
+        if not req_fields:
+            req_fields = [
+                f for f, fld in rec._fields.items()
+                if fld.type in ('char', 'text', 'integer', 'float', 'monetary', 'boolean', 'selection', 'date', 'datetime', 'many2one')
+            ][:25]
+        data = rec.read(req_fields)[0]
+        result = {"model": model_name, "id": rec.id, "display_name": rec.display_name, "record": data}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Read-only: Read chatter messages & scheduled activities -->
+        <record id="skill_read_chatter" model="ai.skill">
+            <field name="name">Read Record Chatter &amp; Activities</field>
+            <field name="code">odoo_read_chatter</field>
+            <field name="sequence">14</field>
+            <field name="category">system</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="False"/>
+            <field name="description">Read recent chatter messages, internal notes, and scheduled activities on any Odoo record.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {"type": "string", "description": "Odoo model name."},
+    "id": {"type": "integer", "description": "Record ID."},
+    "limit": {"type": "integer", "description": "Maximum messages to fetch (default 15)."}
+  },
+  "required": ["model", "id"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+rec_id = int(args.get('id'))
+limit = min(int(args.get('limit', 15)), 30)
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    rec = env[model_name].browse(rec_id).exists()
+    if not rec:
+        result = {"error": f"Record {rec_id} not found."}
+    else:
+        rec.check_access('read')
+        msgs = env['mail.message'].search_read(
+            [('model', '=', model_name), ('res_id', '=', rec_id), ('message_type', 'in', ('comment', 'email', 'notification'))],
+            fields=['date', 'author_id', 'message_type', 'subject', 'body'],
+            limit=limit,
+            order='id desc',
+        )
+        acts = env['mail.activity'].search_read(
+            [('res_model', '=', model_name), ('res_id', '=', rec_id)],
+            fields=['summary', 'date_deadline', 'user_id', 'activity_type_id', 'note'],
+            limit=10,
+        )
+        result = {"record": rec.display_name, "messages": msgs, "activities": acts}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Read-only: Aggregate KPIs using read_group -->
+        <record id="skill_aggregate_kpi" model="ai.skill">
+            <field name="name">Aggregate Odoo KPIs &amp; Totals</field>
+            <field name="code">odoo_aggregate_kpi</field>
+            <field name="sequence">16</field>
+            <field name="category">accounting</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="False"/>
+            <field name="description">Compute grouped counts and numeric sums on an Odoo model using read_group (e.g. invoice totals by state, sales by team).</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {"type": "string", "description": "Odoo model name."},
+    "domain": {"type": "array", "description": "Search domain filter."},
+    "fields": {"type": "array", "items": {"type": "string"}, "description": "Numeric fields to aggregate."},
+    "groupby": {"type": "array", "items": {"type": "string"}, "description": "Fields to group by."}
+  },
+  "required": ["model"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+domain = args.get('domain') or []
+fields_list = args.get('fields') or []
+groupby = args.get('groupby') or []
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    groups = env[model_name].read_group(domain, fields=fields_list, groupby=groupby, lazy=False)
+    result = {"model": model_name, "groups": groups[:30]}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Approval-gated: Post internal note / chatter message -->
+        <record id="skill_post_chatter" model="ai.skill">
+            <field name="name">Post Chatter Message</field>
+            <field name="code">odoo_post_chatter</field>
+            <field name="sequence">26</field>
+            <field name="category">crm</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="True"/>
+            <field name="description">Post an internal note or comment to an Odoo record's chatter.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {"type": "string", "description": "Odoo model name (must inherit mail.thread)."},
+    "id": {"type": "integer", "description": "Record ID."},
+    "body": {"type": "string", "description": "Plain text or simple message body."},
+    "is_internal": {"type": "boolean", "description": "If true, posts as an internal note (default true)."}
+  },
+  "required": ["model", "id", "body"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+rec_id = int(args.get('id'))
+body = args.get('body') or ''
+is_internal = args.get('is_internal', True)
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    rec = env[model_name].browse(rec_id).exists()
+    if not rec or not hasattr(rec, 'message_post'):
+        result = {"error": f"Record {rec_id} on {model_name} does not support chatter."}
+    else:
+        subtype = 'mail.mt_note' if is_internal else 'mail.mt_comment'
+        msg = rec.message_post(body=body, message_type='comment', subtype_xmlid=subtype)
+        result = {"success": True, "message_id": msg.id, "record": rec.display_name}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Approval-gated: Schedule mail.activity -->
+        <record id="skill_schedule_activity" model="ai.skill">
+            <field name="name">Schedule Record Activity</field>
+            <field name="code">odoo_schedule_activity</field>
+            <field name="sequence">27</field>
+            <field name="category">planning</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="True"/>
+            <field name="description">Schedule a follow-up Odoo activity/to-do on a specific record.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "model": {"type": "string", "description": "Odoo model name."},
+    "id": {"type": "integer", "description": "Record ID."},
+    "summary": {"type": "string", "description": "Short activity summary."},
+    "note": {"type": "string", "description": "Detailed note."},
+    "date_deadline": {"type": "string", "description": "Optional YYYY-MM-DD deadline."}
+  },
+  "required": ["model", "id", "summary"]
+}</field>
+            <field name="code_snippet">
+model_name = args.get('model')
+rec_id = int(args.get('id'))
+summary = args.get('summary') or 'Follow up'
+note = args.get('note') or ''
+deadline = args.get('date_deadline')
+
+if model_name not in env:
+    result = {"error": f"Model '{model_name}' not found."}
+else:
+    rec = env[model_name].browse(rec_id).exists()
+    if not rec or not hasattr(rec, 'activity_schedule'):
+        result = {"error": f"Record {rec_id} on {model_name} does not support activities."}
+    else:
+        kw = {'summary': summary, 'note': note, 'user_id': (user.id if user else env.uid)}
+        if deadline:
+            kw['date_deadline'] = deadline
+        act = rec.activity_schedule(**kw)
+        result = {"success": True, "activity_id": act.id, "summary": act.summary}
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Read-only: On-demand REFERENCE.md catalog lookup -->
+        <record id="skill_read_agent_reference" model="ai.skill">
+            <field name="name">Read Agent Reference Catalog (REFERENCE.md)</field>
+            <field name="code">odoo_read_agent_reference</field>
+            <field name="sequence">17</field>
+            <field name="category">knowledge</field>
+            <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="False"/>
+            <field name="description">Read this agent's optional on-demand REFERENCE.md catalog (domain glossaries, model mappings, or SOP references) when detailed reference tables are needed.</field>
+            <field name="input_schema">{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Optional keyword filter to match specific headings/sections inside REFERENCE.md."
+    }
+  }
+}</field>
+            <field name="code_snippet">
+if not agent:
+    result = {"has_reference": False, "reference_md": ""}
+else:
+    result = agent.get_agent_reference_md(query=args.get('query', ''))
+            </field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Attach starter read+write skills to Executive Virtual Assistant role -->
+        <record id="role_general_assistant" model="ai.agent.role">
+            <field name="skill_ids" eval="[
+                (4, ref('skill_record_summary')),
+                (4, ref('skill_read_chatter')),
+                (4, ref('skill_aggregate_kpi')),
+                (4, ref('skill_read_agent_reference')),
+                (4, ref('skill_post_chatter')),
+                (4, ref('skill_schedule_activity'))
+            ]"/>
+        </record>
+    </data>
+</odoo>

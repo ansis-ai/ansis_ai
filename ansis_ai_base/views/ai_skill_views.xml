@@ -46,6 +46,8 @@
                             <field name="model_id" invisible="skill_type != 'python_method'"/>
                             <field name="method_name" invisible="skill_type != 'python_method'"/>
                             <field name="action_server_id" invisible="skill_type != 'server_action'"/>
+                            <field name="mcp_server_id" invisible="skill_type != 'mcp_tool'"/>
+                            <field name="mcp_tool_name" invisible="skill_type != 'mcp_tool'"/>
                         </group>
                     </group>
 
@@ -78,6 +80,38 @@ result = {'status': 'ok'}"/>
                                     <field name="fields_list"/>
                                 </list>
                             </field>
+                        </page>
+
+                        <page string="HTTP / REST API" name="http_api" invisible="skill_type != 'http_api'">
+                            <group>
+                                <group>
+                                    <field name="http_method"/>
+                                    <field name="http_url_template" placeholder="https://api.example.com/v1/items/{id}"/>
+                                    <field name="http_timeout"/>
+                                </group>
+                                <group>
+                                    <field name="http_allowed_domains" placeholder="api.example.com"/>
+                                    <field name="http_allow_private_network"/>
+                                    <field name="http_token_input" password="True"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="http_headers_json" widget="ace" options="{'mode': 'json'}"/>
+                                <field name="http_body_template" widget="ace" options="{'mode': 'json'}"/>
+                            </group>
+                        </page>
+
+                        <page string="Sandboxed CLI" name="cli_command" invisible="skill_type != 'cli_command'">
+                            <group>
+                                <group>
+                                    <field name="cli_binary" placeholder="e.g. git, jq, python3"/>
+                                    <field name="cli_working_dir" placeholder="/opt/workspace"/>
+                                    <field name="cli_timeout"/>
+                                </group>
+                                <group>
+                                    <field name="cli_args_template" widget="ace" options="{'mode': 'json'}"/>
+                                </group>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

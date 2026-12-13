@@ -14,8 +14,8 @@
                                  help="Select the default LLM provider for chat reasoning.">
                             <div class="content-group">
                                 <div class="row mt16">
-                                    <label for="default_ai_provider_id" class="col-lg-3 o_light_label"/>
-                                    <field name="default_ai_provider_id"/>
+                                    <label for="ai_default_provider_id" class="col-lg-3 o_light_label"/>
+                                    <field name="ai_default_provider_id"/>
                                 </div>
                             </div>
                         </setting>

@@ -25,8 +25,16 @@
                             <field name="agent_soul" widget="ace" options="{'mode': 'markdown'}" placeholder="# Agent Persona, Ethics, and Guidelines"/>
                         </page>
 
+                        <page string="AGENTS.md (Operating Rules)" name="agents_md">
+                            <field name="agent_agents_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Operating Rules, Memory Discipline &amp; Guardrails"/>
+                        </page>
+
                         <page string="System Prompt" name="system_prompt">
                             <field name="agent_system_prompt" widget="ace" options="{'mode': 'markdown'}" placeholder="Specific operational instructions..."/>
+                        </page>
+
+                        <page string="REFERENCE.md (On-Demand)" name="reference_md">
+                            <field name="agent_reference_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Optional long-form domain catalog or SOP links (never auto-injected; read on demand via odoo_read_agent_reference)..."/>
                         </page>
 
                         <page string="Assigned Skills &amp; Tools" name="skills">

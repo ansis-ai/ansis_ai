@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.LeftRail">
+        <aside class="o-ai-rail" aria-label="AI Workspace Navigation">
+            <button type="button"
+                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'chats' ? 'active' : ''}"
+                    t-on-click="() => this.selectTab('chats')"
+                    title="Chats">
+                <i class="fa fa-comments fa-lg"/>
+            </button>
+            <button type="button"
+                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'bots' ? 'active' : ''}"
+                    t-on-click="() => this.selectTab('bots')"
+                    title="Bots">
+                <i class="fa fa-android fa-lg"/>
+            </button>
+            <button type="button"
+                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'needs_you' ? 'active' : ''}"
+                    t-on-click="() => this.selectTab('needs_you')"
+                    title="Needs You (Approvals &amp; Questions)">
+                <i class="fa fa-shield fa-lg"/>
+                <span t-if="pendingCount > 0" class="o-ai-rail-badge" t-esc="pendingCount"/>
+            </button>
+
+            <!-- Phase 2 & 3 Rail Placeholders -->
+            <button type="button" class="o-ai-rail-btn" disabled="disabled" title="Task Board (Phase 2)">
+                <i class="fa fa-columns fa-lg"/>
+            </button>
+            <button type="button" class="o-ai-rail-btn" disabled="disabled" title="Pulse Briefings (Phase 3)">
+                <i class="fa fa-bolt fa-lg"/>
+            </button>
+
+            <div class="o-ai-rail-spacer"/>
+
+            <button type="button"
+                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'settings' ? 'active' : ''}"
+                    t-on-click="() => this.selectTab('settings')"
+                    title="Settings &amp; API Keys">
+                <i class="fa fa-cog fa-lg"/>
+                <span t-if="!store.state.byok.ready" class="o-ai-rail-badge" title="Configure API Key">!</span>
+            </button>
+        </aside>
+    </t>
+</templates>

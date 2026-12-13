@@ -1,0 +1,371 @@
+.o-ai-workspace-root {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--o-view-background-color, #ffffff);
+    color: var(--o-main-text-color, #1f2937);
+    font-size: 13.5px;
+}
+
+/* Left Conduit Icon Rail */
+.o-ai-rail {
+    width: 60px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 6px;
+    gap: 6px;
+    border-right: 1px solid var(--o-gray-200, #e5e7eb);
+    background: var(--o-gray-100, #f8fafc);
+
+    .o-ai-rail-btn {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--o-gray-600, #64748b);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+
+        &:hover:not(:disabled) {
+            background: rgba(113, 75, 103, 0.12);
+            color: var(--o-brand-odoo, #714B67);
+        }
+
+        &.active {
+            background: #714B67;
+            color: #ffffff;
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .o-ai-rail-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 16px;
+            text-align: center;
+        }
+    }
+
+    .o-ai-rail-spacer {
+        flex: 1;
+    }
+}
+
+/* Middle Sidebar: Bots & Chats */
+.o-ai-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--o-gray-200, #e5e7eb);
+    background: var(--o-view-background-color, #ffffff);
+
+    .o-ai-sidebar-header {
+        padding: 12px;
+        border-bottom: 1px solid var(--o-gray-200, #e5e7eb);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .o-ai-sidebar-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .o-ai-chat-item {
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background 0.12s ease;
+
+        &:hover {
+            background: var(--o-gray-100, #f3f4f6);
+        }
+
+        &.active {
+            background: rgba(113, 75, 103, 0.1);
+            border-color: rgba(113, 75, 103, 0.3);
+        }
+    }
+}
+
+/* Main Stage */
+.o-ai-stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--o-view-background-color, #ffffff);
+
+    .o-ai-stage-header {
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--o-gray-200, #e5e7eb);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .o-ai-transcript {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+}
+
+/* Right Collapsible Context Panel */
+.o-ai-context-panel {
+    width: 280px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--o-gray-200, #e5e7eb);
+    background: var(--o-gray-100, #f9fafb);
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Message Bubbles & Cards */
+.o-ai-msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 86%;
+
+    &.role-user {
+        align-self: flex-end;
+        align-items: flex-end;
+
+        .o-ai-bubble {
+            background: #714B67;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+            a { color: #fde68a; }
+        }
+    }
+
+    &.role-assistant {
+        align-self: flex-start;
+        align-items: flex-start;
+
+        .o-ai-bubble {
+            background: var(--o-gray-100, #f3f4f6);
+            color: var(--o-main-text-color, #111827);
+            border: 1px solid var(--o-gray-200, #e5e7eb);
+            border-bottom-left-radius: 4px;
+        }
+    }
+}
+
+.o-ai-bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.o-ai-code-block {
+    background: #111827;
+    color: #f9fafb;
+    padding: 10px 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 12px;
+    margin: 8px 0;
+    position: relative;
+
+    .o-ai-code-lang {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 4px;
+    }
+}
+
+.o-ai-inline-code {
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.o-ai-table-wrap {
+    overflow-x: auto;
+    margin: 8px 0;
+}
+
+.o-ai-md-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+
+    th, td {
+        border: 1px solid var(--o-gray-300, #d1d5db);
+        padding: 5px 8px;
+        text-align: left;
+    }
+    th {
+        background: rgba(0, 0, 0, 0.04);
+        font-weight: 600;
+    }
+}
+
+.o-ai-thought-box,
+.o-ai-tool-box {
+    border: 1px solid var(--o-gray-200, #e5e7eb);
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    background: rgba(100, 116, 139, 0.06);
+    font-size: 12px;
+    width: 100%;
+}
+
+.o-ai-citations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+
+    .o-ai-citation-pill {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--o-gray-300, #d1d5db);
+        background: var(--o-view-background-color, #ffffff);
+        text-decoration: none;
+        color: #2563eb;
+        max-width: 240px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* Inline Needs You Card */
+.o-ai-approval-card {
+    border: 1.5px solid #f59e0b;
+    background: #fffbeb;
+    color: #1f2937;
+    border-radius: 12px;
+    padding: 12px 14px;
+    width: 100%;
+    max-width: 560px;
+
+    &.resolved-approved {
+        border-color: #10b981;
+        background: #ecfdf5;
+    }
+    &.resolved-rejected {
+        border-color: #ef4444;
+        background: #fef2f2;
+    }
+}
+
+/* Composer */
+.o-ai-composer-wrap {
+    border-top: 1px solid var(--o-gray-200, #e5e7eb);
+    padding: 10px 16px 14px;
+    background: var(--o-view-background-color, #ffffff);
+    position: relative;
+}
+
+.o-ai-composer-box {
+    border: 1px solid var(--o-gray-300, #d1d5db);
+    border-radius: 14px;
+    padding: 8px 10px;
+    background: var(--o-view-background-color, #ffffff);
+
+    &:focus-within {
+        border-color: #714B67;
+        box-shadow: 0 0 0 2px rgba(113, 75, 103, 0.15);
+    }
+
+    textarea {
+        width: 100%;
+        border: none;
+        outline: none;
+        resize: none;
+        background: transparent;
+        color: inherit;
+        max-height: 160px;
+        line-height: 1.45;
+    }
+}
+
+.o-ai-viewing-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(113, 75, 103, 0.12);
+    color: #714B67;
+    font-weight: 500;
+}
+
+.o-ai-slash-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 16px;
+    margin-bottom: 6px;
+    width: 280px;
+    background: var(--o-view-background-color, #ffffff);
+    border: 1px solid var(--o-gray-300, #d1d5db);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    z-index: 50;
+    overflow: hidden;
+}
+
+/* Global Quick-Ask Slide-Over Drawer */
+.o-ai-quick-drawer {
+    position: fixed;
+    top: 46px;
+    right: 0;
+    bottom: 0;
+    width: 460px;
+    max-width: 95vw;
+    background: var(--o-view-background-color, #ffffff);
+    border-left: 1px solid var(--o-gray-300, #d1d5db);
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.15);
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+}

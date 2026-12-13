@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ansis_ai_workspace.SystrayButton">
+        <div class="o-mail-ActivityMenu o_menu_systray">
+            <button type="button"
+                    class="btn border-0 bg-transparent position-relative"
+                    title="AI Quick Ask (Alt+Shift+A)"
+                    t-on-click="onClick">
+                <i class="fa fa-magic fa-lg" aria-hidden="true"/>
+                <span t-if="state.pendingApprovals.length > 0"
+                      class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"
+                      style="font-size: 10px;"
+                      t-esc="state.pendingApprovals.length"/>
+            </button>
+        </div>
+    </t>
+</templates>

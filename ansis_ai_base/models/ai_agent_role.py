@@ -26,6 +26,17 @@ You are an intelligent, proactive Virtual AI Assistant inside Odoo ERP.
 """
     )
 
+    default_agents_md = fields.Text(
+        string="Default AGENTS.md (Operating Rules)",
+        help="Workspace rules, escalation boundaries, memory discipline, and tool safety instructions.",
+        default="""# AGENTS.md — Operating Rules
+- Verify facts from Odoo records or semantic memory before answering.
+- Never fabricate record IDs, balances, deadlines, or compliance status.
+- Read-only queries run immediately; state-changing mutations pause for human approval.
+- Store durable user preferences and decisions in long-term memory.
+"""
+    )
+
     default_system_prompt = fields.Text(
         string="Default System Prompt",
         help="Specific operational instructions and guidelines for this role.",
@@ -35,6 +46,11 @@ When asked a question:
 2. Call appropriate tools to retrieve necessary data before answering.
 3. Formulate a clear, actionable response based strictly on facts found.
 """
+    )
+
+    default_reference_md = fields.Text(
+        string="Default REFERENCE.md (On-Demand)",
+        help="Optional long-form domain catalog, model IDs, or SOP links. Not auto-injected on every turn; fetched on demand via odoo_read_agent_reference.",
     )
 
     skill_ids = fields.Many2many(

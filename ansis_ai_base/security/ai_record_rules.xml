@@ -168,5 +168,64 @@
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="True"/>
         </record>
+
+        <!-- AI Session Skill Grant: User Record Rule -->
+        <record id="rule_ai_session_skill_grant_user" model="ir.rule">
+            <field name="name">AI Session Skill Grant: Own Grants</field>
+            <field name="model_id" ref="model_ai_session_skill_grant"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Session Skill Grant: Manager Record Rule -->
+        <record id="rule_ai_session_skill_grant_manager" model="ir.rule">
+            <field name="name">AI Session Skill Grant: Manager All Access</field>
+            <field name="model_id" ref="model_ai_session_skill_grant"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI User API Key: Strict Owner-Only Record Rule -->
+        <record id="rule_ai_user_api_key_owner_only" model="ir.rule">
+            <field name="name">AI User API Key: Owner Only</field>
+            <field name="model_id" ref="model_ai_user_api_key"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- AI Usage Log: User vs Manager Rules -->
+        <record id="rule_ai_usage_log_user" model="ir.rule">
+            <field name="name">AI Usage Log: Own Logs</field>
+            <field name="model_id" ref="model_ai_usage_log"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_ai_usage_log_manager" model="ir.rule">
+            <field name="name">AI Usage Log: Manager All Access</field>
+            <field name="model_id" ref="model_ai_usage_log"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_agent_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
     </data>
 </odoo>

@@ -42,9 +42,15 @@
                         <group>
                             <field name="user_id"/>
                             <field name="agent_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="adapter_code"/>
                         </group>
                         <group>
                             <field name="channel_id"/>
+                            <field name="pinned"/>
+                            <field name="archived"/>
+                            <field name="total_tokens_used"/>
+                            <field name="total_cost_usd"/>
                             <field name="last_activity"/>
                         </group>
                     </group>
@@ -61,7 +67,9 @@
                                            decoration-muted="role == 'system'"/>
                                     <field name="content"/>
                                     <field name="tool_call_id"/>
+                                    <field name="model_name"/>
                                     <field name="token_count"/>
+                                    <field name="estimated_cost_usd"/>
                                 </list>
                             </field>
                         </page>

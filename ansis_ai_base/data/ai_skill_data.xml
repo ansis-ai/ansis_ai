@@ -105,6 +105,7 @@ result = {"matches": len(partners), "partners": partners}
             <field name="sequence">20</field>
             <field name="category">system</field>
             <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="True"/>
             <field name="description">Create a new record in Odoo (e.g., crm.lead, project.task, res.partner, mail.activity).</field>
             <field name="input_schema">{
   "type": "object",
@@ -143,6 +144,7 @@ else:
             <field name="sequence">25</field>
             <field name="category">system</field>
             <field name="skill_type">safe_eval</field>
+            <field name="approval_required" eval="True"/>
             <field name="description">Update existing record values in Odoo by record ID.</field>
             <field name="input_schema">{
   "type": "object",
@@ -305,11 +307,14 @@ elif action == 'remove':
 
 elif action == 'search':
     query = args.get('query') or key or ''
-    mems = env['ai.agent.memory'].search([
-        ('user_id', '=', human_uid),
-        '|', ('key', 'ilike', query), ('value', 'ilike', query)
-    ], limit=10)
-    result = {"matches": len(mems), "memories": [{'key': m.key, 'value': m.value, 'importance': m.importance} for m in mems]}
+    mems = env['ai.agent.memory'].semantic_search(user, query, limit=10)
+    result = {
+        "matches": len(mems),
+        "memories": [
+            {'key': m.key, 'value': m.value, 'type': m.memory_type, 'importance': m.importance}
+            for m in mems
+        ],
+    }
 
 elif action == 'get_all':
     mems = env['ai.agent.memory'].search([('user_id', '=', human_uid), ('active', '=', True)], order='importance desc')
@@ -423,8 +428,24 @@ if session and session.channel_id:
         author_id=agent.partner_id.id if agent else False,
     )
 
+clarify_req = False
+if session:
+    clarify_req = env['ai.agent.approval'].sudo().create({
+        'session_id': session.id,
+        'agent_id': agent.id if agent else env.uid,
+        'user_id': user.id if user else env.uid,
+        'request_type': 'clarification',
+        'tool_call_id': env.context.get('current_tool_call_id') or False,
+        'arguments_json': json.dumps(args, default=str),
+        'question_options_json': json.dumps(options),
+        'reason': question or 'Clarification needed',
+        'status': 'pending',
+    })
+
 result = {
     "status": "clarification_requested",
+    "approval_required": bool(clarify_req),
+    "approval_id": clarify_req.id if clarify_req else False,
     "question": question,
     "options": options,
     "message": "Clarification question posted."
