@@ -120,7 +120,7 @@
 
                     <notebook>
                         <page string="Content (Markdown)" name="content">
-                            <field name="content" widget="ace" options="{'mode': 'markdown'}" placeholder="Write or paste the exact knowledge content here..."/>
+                            <field name="content" class="font-monospace" placeholder="Write or paste the exact knowledge content here..."/>
                         </page>
                         <page string="Metadata (JSON)" name="metadata">
                             <field name="metadata_json" widget="ace" options="{'mode': 'json'}"/>

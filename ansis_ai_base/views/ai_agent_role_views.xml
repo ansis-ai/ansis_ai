@@ -43,19 +43,19 @@
 
                     <notebook>
                         <page string="Default SOUL.md" name="soul">
-                            <field name="default_soul" widget="ace" options="{'mode': 'markdown'}" placeholder="# Role SOUL.md personality and ethics definition"/>
+                            <field name="default_soul" class="font-monospace" placeholder="# Role SOUL.md personality and ethics definition"/>
                         </page>
 
                         <page string="Default AGENTS.md" name="agents_md">
-                            <field name="default_agents_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Default AGENTS.md operating rules"/>
+                            <field name="default_agents_md" class="font-monospace" placeholder="# Default AGENTS.md operating rules"/>
                         </page>
 
                         <page string="Default System Prompt" name="system_prompt">
-                            <field name="default_system_prompt" widget="ace" options="{'mode': 'markdown'}" placeholder="Specific instructions for this role..."/>
+                            <field name="default_system_prompt" class="font-monospace" placeholder="Specific instructions for this role..."/>
                         </page>
 
                         <page string="REFERENCE.md (On-Demand)" name="reference_md">
-                            <field name="default_reference_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Optional long-form domain catalog, model mappings, or SOP links (fetched on demand via odoo_read_agent_reference)..."/>
+                            <field name="default_reference_md" class="font-monospace" placeholder="# Optional long-form domain catalog, model mappings, or SOP links (fetched on demand via odoo_read_agent_reference)..."/>
                         </page>
 
                         <page string="Default Skills" name="skills">

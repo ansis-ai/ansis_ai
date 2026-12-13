@@ -38,7 +38,7 @@
 
                     <notebook>
                         <page string="USER.md (User Context &amp; Preferences)" name="markdown">
-                            <field name="user_markdown" widget="ace" options="{'mode': 'markdown'}" placeholder="# User Profile
+                            <field name="user_markdown" class="font-monospace" placeholder="# User Profile
 - Preferences
 - Communication Style
 - Context"/>

@@ -22,19 +22,19 @@
 
                     <notebook invisible="not is_ai_agent">
                         <page string="SOUL.md (Identity &amp; Personality)" name="soul">
-                            <field name="agent_soul" widget="ace" options="{'mode': 'markdown'}" placeholder="# Agent Persona, Ethics, and Guidelines"/>
+                            <field name="agent_soul" class="font-monospace" placeholder="# Agent Persona, Ethics, and Guidelines"/>
                         </page>
 
                         <page string="AGENTS.md (Operating Rules)" name="agents_md">
-                            <field name="agent_agents_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Operating Rules, Memory Discipline &amp; Guardrails"/>
+                            <field name="agent_agents_md" class="font-monospace" placeholder="# Operating Rules, Memory Discipline &amp; Guardrails"/>
                         </page>
 
                         <page string="System Prompt" name="system_prompt">
-                            <field name="agent_system_prompt" widget="ace" options="{'mode': 'markdown'}" placeholder="Specific operational instructions..."/>
+                            <field name="agent_system_prompt" class="font-monospace" placeholder="Specific operational instructions..."/>
                         </page>
 
                         <page string="REFERENCE.md (On-Demand)" name="reference_md">
-                            <field name="agent_reference_md" widget="ace" options="{'mode': 'markdown'}" placeholder="# Optional long-form domain catalog or SOP links (never auto-injected; read on demand via odoo_read_agent_reference)..."/>
+                            <field name="agent_reference_md" class="font-monospace" placeholder="# Optional long-form domain catalog or SOP links (never auto-injected; read on demand via odoo_read_agent_reference)..."/>
                         </page>
 
                         <page string="Assigned Skills &amp; Tools" name="skills">
@@ -89,9 +89,22 @@
         <field name="name">AI Virtual Agents</field>
         <field name="res_model">res.users</field>
         <field name="view_mode">list,form</field>
-        <field name="view_id" ref="view_users_list_ai_agent"/>
         <field name="domain">[('is_ai_agent', '=', True)]</field>
         <field name="context">{'default_is_ai_agent': True}</field>
+    </record>
+
+    <record id="action_ai_virtual_agents_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_users_list_ai_agent"/>
+        <field name="act_window_id" ref="action_ai_virtual_agents"/>
+    </record>
+
+    <record id="action_ai_virtual_agents_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="base.view_users_form"/>
+        <field name="act_window_id" ref="action_ai_virtual_agents"/>
     </record>
 
     <menuitem id="menu_ai_virtual_agents" 

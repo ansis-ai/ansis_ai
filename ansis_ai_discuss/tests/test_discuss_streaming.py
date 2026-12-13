@@ -80,10 +80,14 @@ class TestDiscussStreaming(TransactionCase):
         act_again = self.agent.with_user(self.human_user).action_open_discuss_chat()
         self.assertEqual(act_again['params']['active_id'], act['params']['active_id'])
 
-        # Configuration-first menu check
+        # Configuration-first menu & full res.users form view binding check
         menu_agents = self.env.ref('ansis_ai_base.menu_ai_virtual_agents')
         menu_root = self.env.ref('ansis_ai_base.menu_ai_root')
         self.assertEqual(menu_agents.parent_id, menu_root)
+        action_agents = self.env.ref('ansis_ai_base.action_ai_virtual_agents')
+        views_by_mode = {v.view_mode: v.view_id for v in action_agents.view_ids}
+        self.assertEqual(views_by_mode.get('list'), self.env.ref('ansis_ai_base.view_users_list_ai_agent'))
+        self.assertEqual(views_by_mode.get('form'), self.env.ref('base.view_users_form'))
 
     def test_02_discuss_dm_hook_and_streaming_markdown(self):
         channel, session = get_or_open_dm_channel(self.env, self.human_user, self.agent)
