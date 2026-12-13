@@ -7,6 +7,7 @@ base, mail, queue_job
  └── ansis_ai_base                    (Core Virtual Users, SOUL/AGENTS, pgvector Memory, BYOK, Pricing, Skills, MCP, Adapter)
       ├── ansis_ai_gemini             (Google Gemini SDK v1 Interactions API, File Bridge, gemini-embedding-2)
       ├── ansis_ai_workspace          (+ web, bus: 3-Pane OWL 2 Workspace, Quick-Ask Drawer Alt+Shift+A, SSE)
+      │    └── ansis_ai_adk           (Optional Google ADK + LiteLlm Multi-Agent Runtime behind adapter)
       ├── ansis_ai_knowledge          (ai.knowledge.chunk + pgvector HNSW 1536-dim + Python cosine fallback)
       ├── ansis_ai_discuss            (discuss.channel & mail.message @mentions / DMs)
       └── ansis_ai_rest (+ base_rest, fastapi)  (FastAPI SSE streaming, Swagger, base_rest services)
@@ -34,8 +35,9 @@ base, mail, queue_job
 ### Extensible Tooling (`http_api`, `cli_command`, `mcp_tool`)
 - `ai.skill` supports SSRF-guarded `http_api` calls with Fernet Bearer tokens, `shell=False` `cli_command` invocations constrained by `ansis_ai.cli_allowed_binaries`, and remote `ai.mcp.server` (`tools/list` sync & `tools/call`) skills.
 
-### Conduit-Style Workspace & Adapter Boundary (`ansis_ai_workspace`, `ai.workspace.adapter`)
+### Conduit-Style Workspace & Pluggable Runtime (`ansis_ai_workspace`, `ansis_ai_adk`, `ai.workspace.adapter`)
 - `ansis_ai_workspace.app` (OWL 2 3-pane Client Action) and global Quick-Ask Drawer (`Alt+Shift+A` w/ active-record `Viewing` chip) communicate strictly through `ai.workspace.adapter`, keeping the UI decoupled from backend runtimes.
+- **`ansis_ai_adk` (`google-adk` + `litellm`)** registers `adapter_code = 'adk'` on `ai.workspace.adapter` and lets administrators switch individual bots (`res.users.agent_runtime = 'adk'`) to multi-agent `SequentialAgent` / `ParallelAgent` / `LoopAgent` topologies while reusing `OdooSessionService`, `OdooPgVectorMemoryService`, `OdooSkillTool` Needs You callbacks, and `ai.usage.log`.
 
 ### Streaming FastAPI & REST (`ansis_ai_rest`)
 - Registers an OCA `fastapi.endpoint` (`data/fastapi_endpoint_data.xml`) exposing typed Pydantic request/response schemas (`routers/schemas.py`):

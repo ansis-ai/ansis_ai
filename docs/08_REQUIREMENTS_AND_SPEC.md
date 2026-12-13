@@ -1,6 +1,6 @@
 # Requirements & Technical Specification (`ansis_ai`)
 
-**Status:** Phase 1 & Phase 1.5 Delivered & Stage-1 Verified (`18.0.2.1.0`) · Phases 2–4 Planned  
+**Status:** Phases 1, 1.5 & 1.6 Delivered & Stage-1 Verified (`18.0.2.2.0`) · Phases 2–4 Planned  
 **Target Platform:** Odoo 18.0 Community Edition (`LGPL-3`, ANSIS Pte Ltd)
 
 This document is the canonical Product Requirements Document (PRD) and architecture specification for the **ANSIS AI Agent Suite** inside Odoo 18 Community, inspired by Conduit-style multi-bot AI desktops (`hermes-conduit-desktop`) while executing natively inside Odoo with strict ERP record security, multi-provider portability, exact token/cost attribution, and PostgreSQL `pgvector` semantic memory.
@@ -9,13 +9,14 @@ This document is the canonical Product Requirements Document (PRD) and architect
 
 ## 1. Strategic Architecture & Modularity
 
-The suite avoids monolithic bloat and vendor lock-in by separating concerns across **6 modular addons** in `ansis_ai`:
+The suite avoids monolithic bloat and vendor lock-in by separating concerns across **7 modular addons** in `ansis_ai`:
 
 | Addon | Depends On | Role |
 | :--- | :--- | :--- |
 | **`ansis_ai_base`** | `base`, `mail`, `queue_job` | Core runtime: virtual `res.users` bots, `SOUL.md` / `AGENTS.md` / `USER.md`, `pgvector` semantic memory (`ai.agent.memory` + `ai_agent_memory_embedding`), multi-provider BYOK vault (`ai.user.api.key`), `llm.model.price`, `ai.usage.log`, `llm.provider` OpenAI/Ollama Cloud SSE streaming, `ai.skill` (`python_method`, `server_action`, `composite`, `safe_eval`, `http_api`, `cli_command`, `mcp_tool`), `ai.mcp.server`, `ai.agent.session`, `ai.agent.todo`, `ai.agent.approval`, `ai.session.skill.grant`, and `ai.workspace.adapter`. |
 | **`ansis_ai_gemini`** | `ansis_ai_base` | Google Gemini engine built strictly on the official `google-genai >= 3.8.0` SDK (`from google import genai`) and `v1` Interactions API (`client.interactions.create(..., stream=True)`), multimodal `ir.attachment` bridge, Google Search grounding, and `gemini-embedding-2` (`output_dimensionality=1536`). |
-| **`ansis_ai_workspace`** | `ansis_ai_base`, `web`, `bus`, `mail` | Conduit-style OWL 2 UI (`ansis_ai_workspace.app`), global Systray Quick-Ask Drawer (`Alt+Shift+A`) with active Odoo record `Viewing` chip, hybrid SSE + `bus.bus` streaming controller, inline Needs You approvals, 4-provider BYOK settings tab, and Persona/Tools inspector. |
+| **`ansis_ai_workspace`** | `ansis_ai_base`, `web`, `bus`, `mail` | Conduit-style OWL 2 UI (`ansis_ai_workspace.app`), global Systray Quick-Ask Drawer (`Alt+Shift+A`) with active Odoo record `Viewing` chip, hybrid SSE + `bus.bus` streaming controller, inline Needs You approvals, 4-provider BYOK settings tab, self-service `USER.md`, and Persona/Tools inspector. |
+| **`ansis_ai_adk`** | `ansis_ai_base`, `ansis_ai_workspace` | Optional pluggable Google ADK (`google-adk`) + `LiteLlm` runtime behind `ai.workspace.adapter` (`adapter_code = 'adk'`), supporting `SequentialAgent`/`ParallelAgent`/`LoopAgent` multi-agent pipelines, `OdooSessionService`, `OdooPgVectorMemoryService`, Needs You `before_tool_callback` gate, and `after_model_callback` `ai.usage.log` telemetry. |
 | **`ansis_ai_knowledge`** | `ansis_ai_base` | Knowledge collections & chunks (`ai.knowledge.chunk`) backed by `pgvector` 1536-dim HNSW indexing + pure-Python cosine fallback, async `queue_job` embeddings, and `odoo_knowledge_search`. |
 | **`ansis_ai_discuss`** | `ansis_ai_base`, `mail` | Odoo Discuss 1:1 DMs, `@AgentName` channel/chatter mentions, async execution, and approval notifications. |
 | **`ansis_ai_rest`** | `ansis_ai_base`, `base_rest`, `fastapi` | OCA `fastapi` SSE streaming endpoints, OpenAPI `/api/v1/docs`, and OCA `base_rest` services. |
@@ -139,6 +140,7 @@ All agent capabilities are modeled as `ai.skill` records executed inside the inv
 | :--- | :--- | :--- |
 | **Phase 1** (`v18.0.2.0.0`) | `ansis_ai_gemini` Interactions API + `ansis_ai_workspace` 3-pane OWL 2 app, Systray Quick-Ask Drawer (`Alt+Shift+A`), Starter Tiered ERP Skill Pack, Inline Needs You approvals, `ai.workspace.adapter` | **DONE (Stage 1 Verified)** |
 | **Phase 1.5** (`v18.0.2.1.0`) | Shared BYOK & `llm.model.price`/`ai.usage.log` attribution ledger, Ollama Cloud `/v1` SSE streaming, `SOUL.md` + `AGENTS.md` prompt stack, `pgvector` 1536-dim HNSW `ai.agent.memory`, SSRF-guarded `http_api` + `shell=False` `cli_command` + remote `ai.mcp.server`, and UI pills/tabs/inspector | **DONE (Stage 1 Verified)** |
-| **Phase 2** (`v18.0.2.2.0`) | Dedicated Needs You hub view, `ai.agent.todo` Kanban board (+ optional `project.task` promotion), `ai.agent.cron` UI, Right-Panel RAG & Quota Inspector | Planned |
+| **Phase 1.6** (`v18.0.2.2.0`) | Optional pluggable Google ADK runtime (`ansis_ai_adk`: `google-adk` + `LiteLlm` multi-model routing, `Sequential`/`Parallel`/`Loop` pipelines, `OdooSessionService`, `OdooPgVectorMemoryService`, Needs You callback gate, `ai.usage.log` attribution) | **DONE (Stage 1 Verified)** |
+| **Phase 2** (`v18.0.2.3.0`) | Dedicated Needs You hub view, `ai.agent.todo` Kanban board (+ optional `project.task` promotion), `ai.agent.cron` UI, Right-Panel RAG & Quota Inspector | Planned |
 | **Phase 3** (`v18.0.3.0.0`) | Pulse morning/event briefings (`ai.pulse.card`), Artifacts drawer, sandboxed Live Pages (`ai.live.page`), Multi-Bot Group Rooms (`ai.agent.room`) | Planned |
 | **Phase 4** (`v18.0.4.0.0`) | Gemini Live API bidirectional Voice mode (ephemeral tokens), advanced MCP auth/SSE streaming, and optional `ansis_ai_hermes_conduit` adapter for external `hermes serve` hosts | Planned |

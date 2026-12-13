@@ -4,17 +4,18 @@ Reference for developers extending skills, providers, adapters, RAG pipelines, o
 
 ---
 
-## 1. Repository Layout (6-Addon Suite)
+## 1. Repository Layout (7-Addon Suite)
 
 ```text
 ansis_ai/
 ├── zensical.toml                # Zensical documentation config (Option A)
 ├── .github/workflows/docs.yml   # GitHub Pages auto-deploy
 ├── ROADMAP.md / CHANGELOG.md    # Horizon tracking & release history
-├── docs/                        # Markdown manual (01–09)
-├── ansis_ai_base/               # Core engine: agents, SOUL/AGENTS, pgvector memory, BYOK, pricing, skills, MCP, adapter
+├── docs/                        # Markdown manual (01–10)
+├── ansis_ai_base/               # Core engine: agents, SOUL/AGENTS/USER/REFERENCE, pgvector memory, BYOK, pricing, skills, MCP, adapter
 ├── ansis_ai_gemini/             # Google Gemini SDK (google-genai) Interactions API provider + multimodal file bridge
 ├── ansis_ai_workspace/          # Conduit OWL 2 3-pane workspace, Systray Quick-Ask (Alt+Shift+A), SSE controller
+├── ansis_ai_adk/                # Optional Google ADK + LiteLlm multi-agent runtime behind ai.workspace.adapter
 ├── ansis_ai_knowledge/          # pgvector RAG knowledge collections & chunks + migration hooks
 ├── ansis_ai_discuss/            # Discuss channel & chatter listeners
 └── ansis_ai_rest/               # FastAPI routers, schemas, base_rest services & controllers
@@ -48,8 +49,8 @@ Run all unit, integration, and HTTP/SSE tests against local PostgreSQL (`pgvecto
 python3 odoo-bin -c odoo.conf \
   --addons-path="/opt/PW/PW.18.0/addons,/opt/PW/PW_ADDONS.18.0/ansis_ai,/opt/PW/PW_ADDONS.18.0/OCA,/opt/PW/OpenUpgrade_18.0" \
   --http-port=8099 --gevent-port=8199 \
-  -d ansis_ai_test -u ansis_ai_base,ansis_ai_gemini,ansis_ai_workspace \
-  --test-tags /ansis_ai_base,/ansis_ai_gemini,/ansis_ai_workspace \
+  -d ansis_ai_test -u ansis_ai_base,ansis_ai_gemini,ansis_ai_workspace,ansis_ai_adk \
+  --test-tags /ansis_ai_base,/ansis_ai_gemini,/ansis_ai_workspace,/ansis_ai_adk \
   --stop-after-init
 ```
 

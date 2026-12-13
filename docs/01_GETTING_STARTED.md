@@ -23,6 +23,7 @@ server_wide_modules = web,queue_job,fastapi
 ### Python Dependencies
 - `requests` and `cryptography` (required by `ansis_ai_base` for Fernet BYOK & token encryption)
 - `google-genai >= 3.8.0` (required by `ansis_ai_gemini`)
+- `google-adk` and `litellm` (optional, required by `ansis_ai_adk` for ADK multi-agent orchestration)
 - `pydantic` (required by `ansis_ai_rest`, alongside `fastapi`, `a2wsgi`, `ujson`)
 
 ### Optional: PostgreSQL `pgvector`
@@ -43,10 +44,10 @@ odoo -c /path/to/odoo.conf -d <db_name> \
   --stop-after-init
 ```
 
-### Full 6-Addon Suite Install
+### Full 7-Addon Suite Install
 ```bash
 odoo -c /path/to/odoo.conf -d <db_name> \
-  -i ansis_ai_base,ansis_ai_gemini,ansis_ai_workspace,ansis_ai_knowledge,ansis_ai_discuss,ansis_ai_rest \
+  -i ansis_ai_base,ansis_ai_gemini,ansis_ai_workspace,ansis_ai_adk,ansis_ai_knowledge,ansis_ai_discuss,ansis_ai_rest \
   --stop-after-init
 ```
 
