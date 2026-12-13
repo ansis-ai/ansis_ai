@@ -3,19 +3,19 @@
     <t t-name="ansis_ai_workspace.LeftRail">
         <aside class="o-ai-rail" aria-label="AI Workspace Navigation">
             <button type="button"
-                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'chats' ? 'active' : ''}"
+                    t-attf-class="o-ai-rail-btn #{state.activeRailTab === 'chats' ? 'active' : ''}"
                     t-on-click="() => this.selectTab('chats')"
                     title="Chats">
                 <i class="fa fa-comments fa-lg"/>
             </button>
             <button type="button"
-                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'bots' ? 'active' : ''}"
+                    t-attf-class="o-ai-rail-btn #{state.activeRailTab === 'bots' ? 'active' : ''}"
                     t-on-click="() => this.selectTab('bots')"
                     title="Bots">
                 <i class="fa fa-android fa-lg"/>
             </button>
             <button type="button"
-                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'needs_you' ? 'active' : ''}"
+                    t-attf-class="o-ai-rail-btn #{state.activeRailTab === 'needs_you' ? 'active' : ''}"
                     t-on-click="() => this.selectTab('needs_you')"
                     title="Needs You (Approvals &amp; Questions)">
                 <i class="fa fa-shield fa-lg"/>
@@ -33,11 +33,11 @@
             <div class="o-ai-rail-spacer"/>
 
             <button type="button"
-                    t-attf-class="o-ai-rail-btn #{store.state.activeRailTab === 'settings' ? 'active' : ''}"
+                    t-attf-class="o-ai-rail-btn #{state.activeRailTab === 'settings' ? 'active' : ''}"
                     t-on-click="() => this.selectTab('settings')"
                     title="Settings &amp; API Keys">
                 <i class="fa fa-cog fa-lg"/>
-                <span t-if="!store.state.byok.ready" class="o-ai-rail-badge" title="Configure API Key">!</span>
+                <span t-if="!state.byok.ready" class="o-ai-rail-badge" title="Configure API Key">!</span>
             </button>
         </aside>
     </t>
