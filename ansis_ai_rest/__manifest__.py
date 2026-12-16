@@ -20,9 +20,11 @@ Exposes modern, high-performance REST APIs for external Hermes agents, CLI tools
 * **OCA `base_rest` Services**: Standardized REST services for agent runs and knowledge search.
 * **Native JSON HTTP Endpoints**: Lightweight fallback for simple curl scripts and webhooks.
     """,
-    'author': 'Antigravity / Ansis Community',
-    'website': 'https://github.com/lohwswilson/ansis',
+    'author': 'ANSIS Pte Ltd',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'ansis_ai_base',
         'base_rest',

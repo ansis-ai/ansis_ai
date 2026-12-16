@@ -12,3 +12,16 @@
 ## Dependencies
 - `ansis_ai_base`
 - Python: `google-genai >= 3.8.0`
+
+## Documentation & Support
+
+- **Documentation:** [Conduit Workspace & Gemini Provider (`docs/09_CONDUIT_WORKSPACE_AND_PROVIDERS.md`)](https://ansis-ai.github.io/ansis_ai/09_CONDUIT_WORKSPACE_AND_PROVIDERS/) · [User Guide & API Keys (`docs/11_USER_GUIDE_AND_API_KEYS.md`)](https://ansis-ai.github.io/ansis_ai/11_USER_GUIDE_AND_API_KEYS/)
+- **Bug Tracker:** Issues are tracked on [GitHub Issues](https://github.com/ansis-ai/ansis_ai/issues).
+
+## Maintainers
+
+- **ANSIS Pte Ltd** — [@lohwswilson](https://github.com/lohwswilson)
+
+## License
+
+Licensed under **LGPL-3** (see [LICENSE](../LICENSE)).

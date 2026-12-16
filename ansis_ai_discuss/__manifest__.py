@@ -2,7 +2,7 @@
 {
     'name': 'ANSIS AI Discuss Bridge',
     'version': '18.0.2.0.0',
-    'category': 'Productivity/AI',
+    'category': 'Productivity/Artificial Intelligence',
     'summary': 'Live Streaming AI Chats & Inline Needs-You Cards in Odoo Discuss',
     'description': """
 ANSIS AI Discuss Bridge
@@ -13,9 +13,11 @@ and Channel @mentions using the shared cursor-safe streaming engine:
 - Inline "Needs You" approval & clarification cards inside mail.Message
 - One-click "Chat in Discuss" from AI Virtual Agent configuration
     """,
-    'author': 'ANSIS AI / Wilson Loh',
-    'website': 'https://ansis.com',
+    'author': 'ANSIS Pte Ltd',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': ['ansis_ai_base', 'mail'],
     'data': [
         'views/res_users_views.xml',
@@ -27,4 +29,5 @@ and Channel @mentions using the shared cursor-safe streaming engine:
     },
     'installable': True,
     'application': False,
+    'auto_install': False,
 }

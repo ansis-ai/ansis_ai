@@ -1,0 +1,77 @@
+name: OCA Structure & Static Checks
+
+on:
+  push:
+    branches:
+      - "18.0"
+  pull_request:
+    branches:
+      - "18.0"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate OCA Structure, Manifests, XML & Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Check zero symlinks (cstation compatibility)
+        run: |
+          symlinks=$(find . -type l -not -path './.git/*')
+          if [ -n "$symlinks" ]; then
+            echo "Symlinks are forbidden inside addons:"
+            echo "$symlinks"
+            exit 1
+          fi
+
+      - name: Validate Python AST, XML, JSON, and OCA addon contract
+        run: |
+          python3 - <<'EOF'
+          import ast
+          import glob
+          import json
+          import os
+          import xml.etree.ElementTree as ET
+
+          addons = sorted(
+              d for d in glob.glob("ansis_ai_*")
+              if os.path.isdir(d)
+          )
+          assert len(addons) == 7, f"Expected 7 addons, found {addons}"
+
+          for addon in addons:
+              manifest_path = os.path.join(addon, "__manifest__.py")
+              assert os.path.isfile(manifest_path), f"Missing {manifest_path}"
+              mf = ast.literal_eval(open(manifest_path, encoding="utf-8").read())
+              assert str(mf.get("version", "")).startswith("18.0."), f"{addon}: invalid version {mf.get('version')}"
+              assert mf.get("license") == "LGPL-3", f"{addon}: invalid license {mf.get('license')}"
+              assert mf.get("author") == "ANSIS Pte Ltd", f"{addon}: invalid author {mf.get('author')}"
+              assert mf.get("website") == "https://github.com/ansis-ai/ansis_ai", f"{addon}: invalid website {mf.get('website')}"
+              assert mf.get("development_status"), f"{addon}: missing development_status"
+              assert "lohwswilson" in (mf.get("maintainers") or []), f"{addon}: missing maintainer"
+
+              for rel in ("pyproject.toml", "README.md", "readme/DESCRIPTION.md", "readme/USAGE.md", "readme/CONTRIBUTORS.md"):
+                  fpath = os.path.join(addon, rel)
+                  assert os.path.isfile(fpath), f"Missing required OCA file: {fpath}"
+
+              for py_path in glob.glob(os.path.join(addon, "**", "*.py"), recursive=True):
+                  ast.parse(open(py_path, encoding="utf-8").read(), filename=py_path)
+
+              for xml_path in glob.glob(os.path.join(addon, "**", "*.xml"), recursive=True):
+                  ET.parse(xml_path)
+
+              for json_path in glob.glob(os.path.join(addon, "**", "*.json"), recursive=True):
+                  json.load(open(json_path, encoding="utf-8"))
+
+          print(f"Validated {len(addons)} addons cleanly.")
+          EOF
+
+      - name: Ruff critical checks (syntax & undefined names)
+        run: uv tool run ruff check --select E9,F63,F7,F82,F841 ansis_ai_*

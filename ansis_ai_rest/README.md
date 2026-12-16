@@ -10,6 +10,7 @@
 - **ReDoc Interactive Reference**: `GET /api/v1/redoc`
 
 ### Core AI Routes:
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/v1/ai/agent/chat` | Enqueue an asynchronous agent reasoning run via `queue_job`. |
@@ -30,3 +31,16 @@ In addition to FastAPI, the module also supports:
 ## 📦 Dependencies
 - Odoo: `ansis_ai_base`, `base_rest` (OCA), `fastapi` (OCA)
 - Python: `pydantic`, `requests`
+
+## Documentation & Support
+
+- **Documentation:** [REST & FastAPI Gateway (`docs/05_REST_AND_FASTAPI_GATEWAY.md`)](https://ansis-ai.github.io/ansis_ai/05_REST_AND_FASTAPI_GATEWAY/)
+- **Bug Tracker:** Issues are tracked on [GitHub Issues](https://github.com/ansis-ai/ansis_ai/issues).
+
+## Maintainers
+
+- **ANSIS Pte Ltd** — [@lohwswilson](https://github.com/lohwswilson)
+
+## License
+
+Licensed under **LGPL-3** (see [LICENSE](../LICENSE)).

@@ -186,7 +186,7 @@ class AIKnowledgeChunk(models.Model):
                 ON CONFLICT (chunk_id) DO UPDATE 
                 SET embedding = EXCLUDED.embedding, created_at = (NOW() AT TIME ZONE 'utc');
             """, (self.id, vector_str))
-        except Exception as e:
+        except Exception:
             cr.execute("ROLLBACK TO SAVEPOINT before_save_vec;" if hasattr(cr, '_savepoint') else "")
             cr.execute("""
                 INSERT INTO ai_knowledge_embedding (chunk_id, embedding_json)

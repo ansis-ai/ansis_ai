@@ -17,8 +17,10 @@ Extends ``ansis_ai_base`` with native Google Gemini support using the official
 * **Usage Telemetry (``ai.usage.log``)**: Per-turn token and estimated cost tracking.
     """,
     'author': 'ANSIS Pte Ltd',
-    'website': 'https://ansis-ai.github.io/ansis_ai/',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'ansis_ai_base',
     ],

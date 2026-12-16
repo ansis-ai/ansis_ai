@@ -13,3 +13,16 @@
 ## Dependencies
 - `base`, `mail`, `queue_job` (OCA/queue)
 - Python: `requests`, `cryptography`
+
+## Documentation & Support
+
+- **Documentation:** [Core Engine Guide (`docs/02_AI_CORE_ENGINE.md`)](https://ansis-ai.github.io/ansis_ai/02_AI_CORE_ENGINE/) · [Security, BYOK & Approvals (`docs/06_SECURITY_AND_APPROVALS.md`)](https://ansis-ai.github.io/ansis_ai/06_SECURITY_AND_APPROVALS/)
+- **Bug Tracker:** Issues are tracked on [GitHub Issues](https://github.com/ansis-ai/ansis_ai/issues).
+
+## Maintainers
+
+- **ANSIS Pte Ltd** — [@lohwswilson](https://github.com/lohwswilson)
+
+## License
+
+Licensed under **LGPL-3** (see [LICENSE](../LICENSE)).

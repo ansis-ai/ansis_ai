@@ -8,7 +8,7 @@ from odoo import api, fields, http, _
 from odoo.exceptions import AccessError, UserError
 from odoo.http import Response, request
 from odoo.modules.registry import Registry
-from odoo.addons.ansis_ai_base.models.ai_stream_engine import stream_turn_events
+from odoo.addons.ansis_ai_base.models.ai_stream_engine import sse_frame, stream_turn_events
 
 _logger = logging.getLogger(__name__)
 
@@ -169,7 +169,7 @@ class AnsisAIWorkspaceController(http.Controller):
         session_id = payload.get('session_id')
         if not session_id:
             return Response(
-                _sse_frame('error', {'message': 'session_id is required'}),
+                sse_frame('error', {'message': 'session_id is required'}),
                 status=400,
                 mimetype='text/event-stream',
             )

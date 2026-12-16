@@ -1,0 +1,9 @@
+# Core dependencies (ansis_ai_base)
+requests
+cryptography
+
+# Optional addon dependencies
+google-genai>=3.8.0  # ansis_ai_gemini
+google-adk           # ansis_ai_adk
+litellm              # ansis_ai_adk
+pydantic             # ansis_ai_rest

@@ -1,0 +1,4 @@
+1. Open **AI Agents → Configuration → LLM Providers** to configure your providers (Google Gemini, Ollama Cloud, Local Ollama, OpenAI, Anthropic, or OpenAI-compatible) and optionally enable **Allow Company Fallback Key**.
+2. Open **AI Agents → AI Virtual Agents** to inspect or create Virtual Agent users (`is_ai_agent = True`), select a role & LLM provider, edit `SOUL.md`, `AGENTS.md`, `System Prompt`, and `REFERENCE.md`, and assign `ai.skill` tools.
+3. Users can store personal encrypted API keys and `USER.md` context in **AI Agents → Operations → My API Keys (BYOK)** and **User Profiles (USER.md)** (or via **AI Agents → My AI Settings** when `ansis_ai_workspace` is installed).
+4. Monitor token usage, USD cost, tool approvals, and background runs under **AI Agents → Operations** (**Usage & Cost Logs**, **Action Approvals**, **Sessions & Chats**, **Telemetry & Runs**).

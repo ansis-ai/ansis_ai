@@ -11,3 +11,16 @@
 
 ## Dependencies
 - `ansis_ai_base`
+
+## Documentation & Support
+
+- **Documentation:** [pgvector Knowledge RAG (`docs/03_PGVECTOR_KNOWLEDGE_RAG.md`)](https://ansis-ai.github.io/ansis_ai/03_PGVECTOR_KNOWLEDGE_RAG/)
+- **Bug Tracker:** Issues are tracked on [GitHub Issues](https://github.com/ansis-ai/ansis_ai/issues).
+
+## Maintainers
+
+- **ANSIS Pte Ltd** — [@lohwswilson](https://github.com/lohwswilson)
+
+## License
+
+Licensed under **LGPL-3** (see [LICENSE](../LICENSE)).

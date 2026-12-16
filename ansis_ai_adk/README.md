@@ -20,3 +20,16 @@
 ## Dependencies
 - `ansis_ai_base`, `ansis_ai_workspace`
 - Python: `google-adk`, `litellm`
+
+## Documentation & Support
+
+- **Documentation:** [Google ADK Runtime (`docs/10_GOOGLE_ADK_RUNTIME.md`)](https://ansis-ai.github.io/ansis_ai/10_GOOGLE_ADK_RUNTIME/)
+- **Bug Tracker:** Issues are tracked on [GitHub Issues](https://github.com/ansis-ai/ansis_ai/issues).
+
+## Maintainers
+
+- **ANSIS Pte Ltd** — [@lohwswilson](https://github.com/lohwswilson)
+
+## License
+
+Licensed under **LGPL-3** (see [LICENSE](../LICENSE)).

@@ -16,8 +16,10 @@ Modern 3-pane OWL 2 AI agent workspace inside Odoo 18 inspired by Hermes Conduit
 * **BYOK Settings**: Per-user encrypted Gemini API key management directly in-workspace.
     """,
     'author': 'ANSIS Pte Ltd',
-    'website': 'https://ansis-ai.github.io/ansis_ai/',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'ansis_ai_base',
         'web',

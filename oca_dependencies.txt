@@ -1,0 +1,5 @@
+# OCA 18.0 external repository dependencies for ansis_ai
+queue https://github.com/OCA/queue.git 18.0
+rest-framework https://github.com/OCA/rest-framework.git 18.0
+web-api https://github.com/OCA/web-api.git 18.0
+connector https://github.com/OCA/connector.git 18.0

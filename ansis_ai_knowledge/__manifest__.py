@@ -15,9 +15,11 @@ Enables high-performance vector retrieval-augmented generation (RAG) for AI Virt
 * **Semantic Search Tool (`odoo_knowledge_search`)**: Built-in tool for agents to retrieve relevant chunks dynamically.
 * **Automatic Fallback**: Pure Python cosine similarity calculation if pgvector extension is not installed.
     """,
-    'author': 'Antigravity / Ansis Community',
-    'website': 'https://github.com/lohwswilson/ansis',
+    'author': 'ANSIS Pte Ltd',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'ansis_ai_base',
     ],

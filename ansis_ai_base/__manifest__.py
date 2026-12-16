@@ -18,9 +18,11 @@ The foundational engine for AI Virtual Users in Odoo 18, providing full Hermes-s
 * **Autonomous Scheduled Jobs (`ai.agent.cron`)**: Recurring agent background workflows.
 * **LLM Provider Abstraction (`llm.provider`)**: Hermes 3, OpenAI, Anthropic, Ollama, and generic OpenAI APIs.
     """,
-    'author': 'Antigravity / Ansis Community',
-    'website': 'https://github.com/lohwswilson/ansis',
+    'author': 'ANSIS Pte Ltd',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'base',
         'mail',

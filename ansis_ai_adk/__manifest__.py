@@ -17,8 +17,10 @@ Conduit OWL 2 workspace experience:
 * **Shared Guardrails & Telemetry**: ``SOUL.md`` + ``AGENTS.md`` instructions, ``before_tool_callback`` Needs You human-in-the-loop approvals, and ``after_model_callback`` per-call cost/token tracking in ``ai.usage.log``.
     """,
     'author': 'ANSIS Pte Ltd',
-    'website': 'https://ansis-ai.github.io/ansis_ai/',
+    'website': 'https://github.com/ansis-ai/ansis_ai',
     'license': 'LGPL-3',
+    'development_status': 'Beta',
+    'maintainers': ['lohwswilson'],
     'depends': [
         'ansis_ai_base',
         'ansis_ai_workspace',
