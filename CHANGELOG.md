@@ -2,6 +2,20 @@
 
 All notable changes to the **ANSIS AI Agent Suite** are documented in this file.
 
+## [18.0.2.2.1] - 2026-12-16 (Discuss-First UX, ACP Spec & OCA 18.0 Repo Structure)
+
+### Added & Changed
+- **Discuss-First UX (`ansis_ai_discuss` `18.0.2.0.0`, `ansis_ai_base`, `ansis_ai_workspace`):**
+  - Extracted cursor-safe streaming into shared `ansis_ai_base/models/ai_stream_engine.py`.
+  - Added live `bus.bus` Markdown-to-HTML streaming (`ai_discuss_runner.py`), `/ansis_ai/discuss/open_dm` & `/ansis_ai/discuss/approval/resolve` (`discuss_controller.py`), inline OWL 2 `DiscussApprovalCard` with auto-resume, 1-click **Chat in Discuss**, and 3 `ansis_ai_discuss` tests (`test_discuss_streaming.py`).
+  - Refocused **AI Agents** app on configuration (**AI Virtual Agents** with explicit `list`/`form` views, **My AI Settings** self-service BYOK + `USER.md`, **AI Studio** under Operations), replaced `widget="ace"` Markdown editors with `class="font-monospace"`, and added `docs/11_USER_GUIDE_AND_API_KEYS.md`.
+- **Phase 2.5 ACP Runtime & Sidecar Spec (`docs/12_ACP_RUNTIME_AND_SIDECAR.md`):**
+  - Added design specification for optional `ansis_ai_acp` + FastAPI sidecar (`agy acp`, `hermes acp`, Claude Code, Codex, OpenCode), per-session `/ansis_ai/acp/mcp`, and sandboxed `AGENTS.md` workspaces.
+- **OCA 18.0 Repository & Addon Standardization:**
+  - Added `oca_dependencies.txt`, `requirements.txt`, `.editorconfig`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/workflows/ci.yml`.
+  - Standardized all 7 `__manifest__.py` files (`author`, `website`, `license`, `category`, `development_status`, `maintainers`), added per-addon `pyproject.toml` (`whool`) and `readme/` fragments (`DESCRIPTION.md`, `USAGE.md`, `CONTRIBUTORS.md`), and updated root & addon `README.md` files.
+- **Fixed:** Imported and called `sse_frame` (instead of undefined `_sse_frame`) on missing `session_id` in `ansis_ai_workspace/controllers/workspace_controller.py`, and cleaned unused exception variable in `ansis_ai_knowledge/models/ai_knowledge.py`.
+
 ## [18.0.2.2.0] - 2026-12-13 (Phase 1.6 — Google ADK Runtime)
 
 ### Added & Changed

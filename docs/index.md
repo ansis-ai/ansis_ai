@@ -32,4 +32,5 @@ Built around the **Hermes Agentic Architecture** and a native **Conduit-Style OW
 - **[REST & FastAPI Gateway](05_REST_AND_FASTAPI_GATEWAY.md)** — Streaming chat, tools execution & OpenAPI endpoints
 - **[Security, BYOK & Approvals](06_SECURITY_AND_APPROVALS.md)** — Fernet BYOK isolation, `human_user` context, Needs You scopes, SSRF & CLI allowlists
 - **[Google ADK Runtime](10_GOOGLE_ADK_RUNTIME.md)** — Optional multi-agent pipelines (`Sequential`/`Parallel`/`Loop`), `LiteLlm` routing & ADK services
+- **[ACP Runtime & Sidecar (Planned)](12_ACP_RUNTIME_AND_SIDECAR.md)** — Planned 3rd pluggable runtime (`ansis_ai_acp`) + ACP Sidecar Daemon (`agy acp`, `hermes acp`, Claude Code, Codex, OpenCode), per-session Odoo MCP bridge, sandboxed `AGENTS.md` workspaces & tiered Needs You approvals
 - **[Architecture & Developer](07_ARCHITECTURE_AND_DEVELOPER.md)** — Dependency graph, `ai.workspace.adapter`, cursor-safe SSE & Stage 1 test runner

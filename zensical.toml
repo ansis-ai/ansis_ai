@@ -18,7 +18,8 @@ nav = [
         { "Discuss & Chatter (@Mentions)" = "04_DISCUSS_AND_CHATTER.md" },
         { "REST & FastAPI Gateway" = "05_REST_AND_FASTAPI_GATEWAY.md" },
         { "Security, BYOK & Approvals" = "06_SECURITY_AND_APPROVALS.md" },
-        { "Google ADK Runtime" = "10_GOOGLE_ADK_RUNTIME.md" }
+        { "Google ADK Runtime" = "10_GOOGLE_ADK_RUNTIME.md" },
+        { "ACP Runtime & Sidecar (Planned)" = "12_ACP_RUNTIME_AND_SIDECAR.md" }
     ] },
     { "Architecture & Developer" = "07_ARCHITECTURE_AND_DEVELOPER.md" }
 ]
